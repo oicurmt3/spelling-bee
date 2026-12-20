@@ -383,6 +383,110 @@ function clean_words($words, int $score): ?array
     return $clean;
 }
 
+function allowed_incorrect_words(): array
+{
+    $path = __DIR__ . DIRECTORY_SEPARATOR . 'words.txt';
+    $allowed = [];
+    $lines = @file($path, FILE_IGNORE_NEW_LINES);
+    if ($lines === false) {
+        return $allowed;
+    }
+    foreach ($lines as $line) {
+        if (preg_match('/##(.*?)##/', $line, $match)) {
+            $word = trim($match[1]);
+            if ($word !== '') {
+                $allowed[mb_strtolower($word)] = true;
+            }
+        }
+    }
+    return $allowed;
+}
+
+function clean_spelling($word): ?string
+{
+    if (!is_string($word)) {
+        return null;
+    }
+    $word = trim($word);
+    if ($word === '' || mb_strlen($word) > 40 || !preg_match("/^[\\p{L} .'-]+$/u", $word)) {
+        return null;
+    }
+    return $word;
+}
+
+function clean_misses($misses): ?array
+{
+    if ($misses === null) {
+        return [];
+    }
+    if (!is_array($misses) || count($misses) > MAX_WORDS) {
+        return null;
+    }
+    $correctAllowed = allowed_correct_words();
+    $incorrectAllowed = allowed_incorrect_words();
+    $clean = [];
+    foreach ($misses as $miss) {
+        if (!is_array($miss)) {
+            return null;
+        }
+        $correct = clean_spelling($miss['correct'] ?? null);
+        $picked = clean_spelling($miss['picked'] ?? null);
+        if ($correct === null || $picked === null) {
+            return null;
+        }
+        if (!isset($correctAllowed[mb_strtolower($correct)]) || !isset($incorrectAllowed[mb_strtolower($picked)])) {
+            return null;
+        }
+        if (mb_strtolower($correct) === mb_strtolower($picked)) {
+            return null;
+        }
+        $clean[] = ['correct' => $correct, 'picked' => $picked];
+    }
+    return $clean;
+}
+
+function clean_answer_log($log, array $words, array $misses, int $score): ?array
+{
+    if ($log === null) {
+        return [];
+    }
+    if (!is_array($log) || count($log) > MAX_WORDS) {
+        return null;
+    }
+    $correctAllowed = allowed_correct_words();
+    $incorrectAllowed = allowed_incorrect_words();
+    $clean = [];
+    $foundWords = [];
+    $foundMisses = [];
+    foreach ($log as $row) {
+        if (!is_array($row)) {
+            return null;
+        }
+        $ok = !empty($row['ok']);
+        $correct = clean_spelling($row['correct'] ?? null);
+        $picked = clean_spelling($row['picked'] ?? null);
+        if ($correct === null || $picked === null || !isset($correctAllowed[mb_strtolower($correct)])) {
+            return null;
+        }
+        if ($ok) {
+            if (mb_strtolower($picked) !== mb_strtolower($correct)) {
+                return null;
+            }
+            $foundWords[] = $correct;
+        } else {
+            if (!isset($incorrectAllowed[mb_strtolower($picked)]) || mb_strtolower($picked) === mb_strtolower($correct)) {
+                return null;
+            }
+            $foundMisses[] = ['correct' => $correct, 'picked' => $picked];
+        }
+        $clean[] = ['ok' => $ok, 'correct' => $correct, 'picked' => $picked];
+    }
+    if ($log !== [] && (count($foundWords) !== $score || $foundWords !== $words || $foundMisses !== $misses)) {
+        return null;
+    }
+    return $clean;
+}
+
 function max_score_for_mode(string $mode, int $wordCount): int
 {
     if ($mode === 'twentyfive') {
@@ -496,6 +600,13 @@ if ($action === 'save_challenge' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $creatorWords = clean_words($body['words'] ?? [], $beat);
+    $creatorMisses = clean_misses($body['misses'] ?? []);
+    $creatorLog = $creatorWords === null || $creatorMisses === null
+        ? null
+        : clean_answer_log($body['log'] ?? null, $creatorWords, $creatorMisses, $beat);
+    if ($creatorWords === null || $creatorMisses === null || $creatorLog === null) {
+        json_out(400, ['ok' => false, 'error' => 'invalid']);
+    }
     $creator = current_player($dataDir);
     $record = [
         'id' => $id,
@@ -510,7 +621,9 @@ if ($action === 'save_challenge' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'expiresAt' => $expiresAt,
         'creatorId' => $creator['id'] ?? '',
         'creatorName' => $creator['name'] ?? '',
-        'creatorWords' => $creatorWords ?? [],
+        'creatorWords' => $creatorWords,
+        'creatorMisses' => $creatorMisses,
+        'creatorLog' => $creatorLog,
     ];
 
     $path = challenge_path($challengeDir, $id);
@@ -523,6 +636,8 @@ if ($action === 'save_challenge' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             $record['creatorId'] = (string) $existing['creatorId'];
             $record['creatorName'] = (string) ($existing['creatorName'] ?? '');
             $record['creatorWords'] = is_array($existing['creatorWords'] ?? null) ? $existing['creatorWords'] : [];
+            $record['creatorMisses'] = is_array($existing['creatorMisses'] ?? null) ? $existing['creatorMisses'] : [];
+            $record['creatorLog'] = is_array($existing['creatorLog'] ?? null) ? $existing['creatorLog'] : [];
         }
     }
 
@@ -537,6 +652,8 @@ if ($action === 'save_challenge' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             'mode' => $mode,
             'score' => $beat,
             'words' => is_array($record['creatorWords'] ?? null) ? $record['creatorWords'] : [],
+            'misses' => is_array($record['creatorMisses'] ?? null) ? $record['creatorMisses'] : [],
+            'log' => is_array($record['creatorLog'] ?? null) ? $record['creatorLog'] : [],
             'playedAt' => $now,
             'challengeId' => $id,
         ]);
@@ -662,11 +779,19 @@ if ($action === 'submit_score' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $wordCount = (int) ($body['wordCount'] ?? 0);
     $answers = (int) ($body['answers'] ?? 0);
     $words = clean_words($body['words'] ?? null, $score);
+    $misses = clean_misses($body['misses'] ?? []);
+    $log = $words === null || $misses === null ? null : clean_answer_log($body['log'] ?? null, $words, $misses, $score);
 
-    if (!is_valid_id($attemptId) || $words === null || $wordCount < 1 || $wordCount > MAX_WORDS) {
+    if (!is_valid_id($attemptId) || $words === null || $misses === null || $log === null || $wordCount < 1 || $wordCount > MAX_WORDS) {
         json_out(400, ['ok' => false, 'error' => 'invalid']);
     }
     if ($score < 0 || $score > max_score_for_mode($mode, $wordCount) || $answers < $score) {
+        json_out(400, ['ok' => false, 'error' => 'score']);
+    }
+    if ($log !== [] && $answers !== count($log)) {
+        json_out(400, ['ok' => false, 'error' => 'score']);
+    }
+    if ($answers !== $score + count($misses)) {
         json_out(400, ['ok' => false, 'error' => 'score']);
     }
     if ($mode === 'twentyfive' && $answers !== 25) {
@@ -710,6 +835,8 @@ if ($action === 'submit_score' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             'mode' => $mode,
             'score' => $score,
             'words' => $words,
+            'misses' => $misses,
+            'log' => $log,
             'playedAt' => time(),
             'challengeId' => $challengeId,
         ]);
@@ -750,6 +877,8 @@ if ($action === 'leaderboard' && $_SERVER['REQUEST_METHOD'] === 'GET') {
             'mode' => normalize_mode($challenge['mode'] ?? 'classic'),
             'score' => (int) ($challenge['beat'] ?? 0),
             'words' => is_array($challenge['creatorWords'] ?? null) ? array_values($challenge['creatorWords']) : [],
+            'misses' => is_array($challenge['creatorMisses'] ?? null) ? array_values($challenge['creatorMisses']) : [],
+            'log' => is_array($challenge['creatorLog'] ?? null) ? array_values($challenge['creatorLog']) : [],
             'playedAt' => (int) ($challenge['createdAt'] ?? 0),
             'isYou' => $creatorId === $player['id'],
         ];
@@ -774,6 +903,8 @@ if ($action === 'leaderboard' && $_SERVER['REQUEST_METHOD'] === 'GET') {
                 'mode' => normalize_mode($row['mode'] ?? 'classic'),
                 'score' => $score,
                 'words' => is_array($row['words'] ?? null) ? array_values($row['words']) : [],
+                'misses' => is_array($row['misses'] ?? null) ? array_values($row['misses']) : [],
+                'log' => is_array($row['log'] ?? null) ? array_values($row['log']) : [],
                 'playedAt' => $playedAt,
                 'isYou' => $playerId === $player['id'],
             ];

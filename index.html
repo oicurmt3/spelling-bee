@@ -508,7 +508,7 @@
 
         .correct-words-list {
             margin-top: 0.8rem;
-            max-height: 200px;
+            max-height: 280px;
             overflow-y: auto;
             border: 1px solid var(--btn-border);
             border-radius: 8px;
@@ -519,8 +519,9 @@
             padding: 0.5rem;
             border-bottom: 1px solid var(--btn-border);
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-start;
             align-items: center;
+            gap: 0.45rem;
             color: var(--text-primary);
         }
 
@@ -531,6 +532,43 @@
         .word-number {
             color: var(--text-secondary);
             font-weight: 600;
+            min-width: 1.6rem;
+        }
+
+        .word-icon {
+            width: 1rem;
+            text-align: center;
+        }
+
+        .correct-word-item.is-correct .word-icon {
+            color: var(--correct-bg);
+        }
+
+        .correct-word-item.is-miss .word-icon,
+        .correct-word-item.is-miss .miss-picked {
+            color: var(--incorrect-bg);
+        }
+
+        .word-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .word-mark {
+            margin-left: auto;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .word-mark.ok {
+            color: var(--correct-bg);
+        }
+
+        .word-mark.miss-classic,
+        .word-mark.miss-twentyfive,
+        .word-mark.miss-timed {
+            color: var(--incorrect-bg);
         }
 
         .name-gate {
@@ -798,7 +836,7 @@
         </div>
 
         <div class="game-card play-area hidden" id="ownWordsCard">
-            <h2 class="title" style="font-size: 1.0rem;">Correct Words</h2>
+            <h2 class="title" style="font-size: 1.0rem;">Your Words</h2>
             <div id="correctWordsList" class="correct-words-list"></div>
         </div>
 
@@ -956,6 +994,7 @@
                 this.mode = this.readStoredMode();
                 this.highScore = this.readHighScore(this.mode);
                 this.correctWordsFound = [];
+                this.answeredWords = [];
                 this.currentWord = null;
                 this.gameState = 'playing';
                 this.challengeDeck = null;
@@ -1486,7 +1525,9 @@
                             score: this.currentScore,
                             answers: this.answersGiven,
                             wordCount: this.words.length,
-                            words: this.correctWordsFound
+                            words: this.correctWordsFound,
+                            misses: this.missedWords(),
+                            log: this.answeredWords
                         })
                     });
                     const data = await response.json();
@@ -1565,22 +1606,15 @@
 
                     const panel = document.createElement('div');
                     panel.className = 'accordion-panel';
-                    if (!player.words.length) {
+                    const entries = this.leaderboardEntries(player);
+                    if (!entries.length) {
                         const empty = document.createElement('p');
                         empty.className = 'empty-results';
-                        empty.textContent = 'No correct words in that game.';
+                        empty.textContent = 'No words in that game.';
                         panel.appendChild(empty);
                     } else {
-                        player.words.forEach((word, index) => {
-                            const row = document.createElement('div');
-                            row.className = 'correct-word-item';
-                            const num = document.createElement('span');
-                            num.className = 'word-number';
-                            num.textContent = `#${index + 1}`;
-                            const label = document.createElement('span');
-                            label.textContent = word;
-                            row.append(num, label);
-                            panel.appendChild(row);
+                        entries.forEach((entry, index) => {
+                            panel.appendChild(this.wordRow(entry, index, player.mode));
                         });
                     }
 
@@ -1669,15 +1703,83 @@
                 this.updateModeUi();
             }
 
+            missedWords() {
+                return this.answeredWords
+                    .filter(entry => !entry.ok)
+                    .map(entry => ({ correct: entry.correct, picked: entry.picked }));
+            }
+
+            missMarkFor(mode) {
+                if (mode === 'timed') return '−5s';
+                if (mode === 'twentyfive') return 'Miss';
+                return 'Ended';
+            }
+
+            wordRow(entry, index, mode) {
+                const row = document.createElement('div');
+                row.className = `correct-word-item ${entry.ok ? 'is-correct' : 'is-miss'}`;
+
+                const num = document.createElement('span');
+                num.className = 'word-number';
+                num.textContent = `#${index + 1}`;
+
+                const icon = document.createElement('i');
+                icon.className = `fas ${entry.ok ? 'fa-check' : 'fa-xmark'} word-icon`;
+                icon.setAttribute('aria-hidden', 'true');
+
+                const text = document.createElement('span');
+                text.className = 'word-text';
+                if (entry.ok) {
+                    text.textContent = entry.correct;
+                } else {
+                    const picked = document.createElement('span');
+                    picked.className = 'miss-picked';
+                    picked.textContent = entry.picked;
+                    text.append(picked, ` → ${entry.correct}`);
+                }
+
+                const mark = document.createElement('span');
+                mark.className = `word-mark ${entry.ok ? 'ok' : `miss-${mode === 'timed' || mode === 'twentyfive' ? mode : 'classic'}`}`;
+                mark.textContent = entry.ok ? 'Correct' : this.missMarkFor(mode);
+
+                row.append(num, icon, text, mark);
+                return row;
+            }
+
+            leaderboardEntries(player) {
+                if (Array.isArray(player.log) && player.log.length) {
+                    return player.log.map(entry => ({
+                        ok: Boolean(entry.ok),
+                        correct: String(entry.correct || ''),
+                        picked: String(entry.picked || entry.correct || '')
+                    }));
+                }
+                const correct = Array.isArray(player.words) ? player.words.map(word => ({
+                    ok: true,
+                    correct: String(word),
+                    picked: String(word)
+                })) : [];
+                const misses = Array.isArray(player.misses) ? player.misses.map(miss => ({
+                    ok: false,
+                    correct: String(miss.correct || ''),
+                    picked: String(miss.picked || '')
+                })) : [];
+                return correct.concat(misses);
+            }
+
+            shareWordLines() {
+                if (!this.answeredWords.length) return '';
+                return this.answeredWords.map((entry, index) => {
+                    if (entry.ok) return `${index + 1}. ✓ ${entry.correct}`;
+                    return `${index + 1}. ✗ ${entry.picked} → ${entry.correct} (${this.missMarkFor(this.mode)})`;
+                }).join('\n');
+            }
+
             updateCorrectWordsList() {
-                this.correctWordsList.innerHTML = this.correctWordsFound
-                    .map((word, index) => `
-                        <div class="correct-word-item">
-                            <span class="word-number">#${index + 1}</span>
-                            <span>${word}</span>
-                        </div>
-                    `)
-                    .join('');
+                this.correctWordsList.replaceChildren();
+                this.answeredWords.forEach((entry, index) => {
+                    this.correctWordsList.appendChild(this.wordRow(entry, index, this.mode));
+                });
             }
 
             hideEndStates() {
@@ -1835,6 +1937,11 @@
                     this.currentScore++;
                     if (this.mode === 'classic') this.recordHighScore();
                     this.correctWordsFound.push(this.currentWord.correct);
+                    this.answeredWords.push({
+                        ok: true,
+                        correct: this.currentWord.correct,
+                        picked: this.currentWord.correct
+                    });
                     this.updateScore();
                     this.updateCorrectWordsList();
                     this.updateChallengeBanner();
@@ -1844,6 +1951,12 @@
                     otherButton.classList.add('correct');
                     this.gameFeedback.textContent = `The correct spelling was: ${this.currentWord.correct}`;
                     this.gameFeedback.classList.add('visible');
+                    this.answeredWords.push({
+                        ok: false,
+                        correct: this.currentWord.correct,
+                        picked: selectedButton.textContent
+                    });
+                    this.updateCorrectWordsList();
 
                     if (this.mode === 'classic') {
                         this.gameState = 'lost';
@@ -1888,6 +2001,7 @@
                 this.penaltyMs = 0;
                 this.timeLeftMs = 60000;
                 this.correctWordsFound = [];
+                this.answeredWords = [];
                 this.hideEndStates();
                 this.resultsCard.classList.remove('visible');
                 this.wordButtons.style.display = 'flex';
@@ -1923,7 +2037,8 @@
 
             shareGame() {
                 const url = window.location.href.split('?')[0];
-                const text = `I scored ${this.currentScore} points in Spelling Beetle (${this.modeLabel()})! Can you beat my score? ${url}`;
+                const words = this.shareWordLines();
+                const text = `I scored ${this.currentScore} points in Spelling Beetle (${this.modeLabel()})!${words ? `\n${words}` : ''}\nCan you beat my score? ${url}`;
                 this.sharePayload('Spelling Beetle Challenge', text, url);
             }
 
@@ -1945,7 +2060,9 @@
                             version: this.wordListVersion(),
                             mode: this.mode,
                             wordCount: this.words.length,
-                            words: this.correctWordsFound
+                            words: this.correctWordsFound,
+                            misses: this.missedWords(),
+                            log: this.answeredWords
                         })
                     });
                     const data = await response.json();
