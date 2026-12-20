@@ -180,6 +180,70 @@
             opacity: 0.75;
         }
 
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 40;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border-radius: 16px;
+            padding: 1.2rem;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-card p {
+            font-size: 1.05rem;
+            font-weight: 600;
+            line-height: 1.45;
+            margin-bottom: 1rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.6rem;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            min-height: 44px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-modal-stay {
+            background: var(--context-bg);
+            color: var(--text-primary);
+            border: 2px solid var(--btn-border);
+        }
+
+        .btn-modal-leave {
+            background: linear-gradient(to right, #4299e1, #2b6cb0);
+            color: white;
+        }
+
+        @media (max-width: 480px) {
+            .modal-actions {
+                flex-direction: column;
+            }
+        }
+
         .progress-stat,
         .timer-stat {
             background: var(--context-bg);
@@ -632,8 +696,18 @@
         </div>
 
         <div class="game-card results-card" id="resultsCard">
-            <h2 class="title" style="font-size: 1.0rem;">Players</h2>
+            <h2 class="title" id="resultsTitle" style="font-size: 1.0rem;">Players</h2>
             <div id="resultsAccordion"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="leaveChallengeModal" role="dialog" aria-modal="true" aria-labelledby="leaveChallengeText" hidden>
+        <div class="modal-card">
+            <p id="leaveChallengeText">Are you sure? You will leave the challenge game shared with you.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn-modal-stay" id="stayChallengeBtn">Stay</button>
+                <button type="button" class="btn-modal-leave" id="leaveChallengeBtn">Leave challenge</button>
+            </div>
         </div>
     </div>
 
@@ -792,7 +866,12 @@
                 this.playArea = document.getElementById('playArea');
                 this.ownWordsCard = document.getElementById('ownWordsCard');
                 this.resultsCard = document.getElementById('resultsCard');
+                this.resultsTitle = document.getElementById('resultsTitle');
                 this.resultsAccordion = document.getElementById('resultsAccordion');
+                this.leaveChallengeModal = document.getElementById('leaveChallengeModal');
+                this.stayChallengeBtn = document.getElementById('stayChallengeBtn');
+                this.leaveChallengeBtn = document.getElementById('leaveChallengeBtn');
+                this.pendingMode = null;
             }
 
             initializeEventListeners() {
@@ -815,8 +894,20 @@
                 this.modeButtons.forEach(button => {
                     button.addEventListener('click', () => this.setMode(button.dataset.mode));
                 });
+                this.stayChallengeBtn.addEventListener('click', () => this.cancelLeaveChallenge());
+                this.leaveChallengeBtn.addEventListener('click', () => this.confirmLeaveChallenge());
+                this.leaveChallengeModal.addEventListener('click', (e) => {
+                    if (e.target === this.leaveChallengeModal) this.cancelLeaveChallenge();
+                });
 
                 document.addEventListener('keydown', (e) => {
+                    if (this.leaveChallengeModal.classList.contains('visible')) {
+                        if (e.key === 'Escape') {
+                            e.preventDefault();
+                            this.cancelLeaveChallenge();
+                        }
+                        return;
+                    }
                     if (this.nameGate.classList.contains('visible')) {
                         if (e.key === 'Enter') {
                             e.preventDefault();
@@ -856,21 +947,75 @@
                 return 'Until miss';
             }
 
+            clearChallenge() {
+                this.challengeDeck = null;
+                this.challengeTarget = null;
+                this.challengeId = null;
+                this.challengeMode = null;
+                const url = new URL(window.location.href);
+                if (url.searchParams.has('c')) {
+                    url.searchParams.delete('c');
+                    const next = url.pathname + url.search + url.hash;
+                    window.history.replaceState({}, '', next);
+                }
+            }
+
             setMode(mode) {
-                if (this.challengeDeck || !['classic', 'twentyfive', 'timed'].includes(mode) || mode === this.mode) {
+                if (!['classic', 'twentyfive', 'timed'].includes(mode)) {
                     return;
                 }
+                if (mode === this.mode && !this.challengeDeck) {
+                    return;
+                }
+                if (this.challengeDeck) {
+                    this.pendingMode = mode;
+                    this.openLeaveChallengeModal();
+                    return;
+                }
+                this.applyMode(mode);
+            }
+
+            applyMode(mode) {
                 this.mode = mode;
                 localStorage.setItem('gameMode', mode);
                 this.highScore = this.readHighScore(mode);
                 this.resetGame();
             }
 
+            openLeaveChallengeModal() {
+                if (this.mode === 'timed' && this.gameState === 'playing') {
+                    this.pauseTimedClock();
+                }
+                this.leaveChallengeModal.hidden = false;
+                this.leaveChallengeModal.classList.add('visible');
+                this.stayChallengeBtn.focus();
+            }
+
+            closeLeaveChallengeModal() {
+                this.leaveChallengeModal.classList.remove('visible');
+                this.leaveChallengeModal.hidden = true;
+            }
+
+            cancelLeaveChallenge() {
+                this.pendingMode = null;
+                this.closeLeaveChallengeModal();
+                this.resumeTimedClock();
+            }
+
+            confirmLeaveChallenge() {
+                const mode = this.pendingMode;
+                this.pendingMode = null;
+                this.closeLeaveChallengeModal();
+                if (!mode) return;
+                this.clearChallenge();
+                this.applyMode(mode);
+            }
+
             updateModeUi() {
                 this.modeButtons.forEach(button => {
                     const active = button.dataset.mode === this.mode;
                     button.classList.toggle('active', active);
-                    button.disabled = Boolean(this.challengeDeck);
+                    button.disabled = false;
                     button.setAttribute('aria-pressed', active ? 'true' : 'false');
                 });
 
@@ -901,9 +1046,24 @@
                 this.stopTimers();
                 this.timeLeftMs = 60000;
                 this.updateScore();
+                this.resumeTimedClock();
+            }
+
+            pauseTimedClock() {
+                if (this.timerId) {
+                    clearInterval(this.timerId);
+                    this.timerId = null;
+                }
+            }
+
+            resumeTimedClock() {
+                if (this.mode !== 'timed' || this.gameState !== 'playing' || this.timerId) {
+                    return;
+                }
+                const remaining = this.timeLeftMs;
                 const started = Date.now();
                 this.timerId = setInterval(() => {
-                    this.timeLeftMs = Math.max(0, 60000 - (Date.now() - started) - this.penaltyMs);
+                    this.timeLeftMs = Math.max(0, remaining - (Date.now() - started));
                     this.updateScore();
                     if (this.timeLeftMs <= 0) {
                         this.finishTimedRound();
@@ -1100,7 +1260,7 @@
                     method: 'POST',
                     credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ csrf, mode: this.mode })
+                    body: JSON.stringify({ csrf, mode: this.mode, challengeId: this.challengeId || '' })
                 });
                 const data = await response.json();
                 if (!response.ok || !data.ok || !data.attemptId) {
@@ -1135,7 +1295,11 @@
                     if (!response.ok || !data.ok) {
                         throw new Error(data.error || 'submit');
                     }
-                    await this.loadLeaderboard();
+                    if (this.challengeId) {
+                        await this.loadLeaderboard();
+                    } else {
+                        this.resultsCard.classList.remove('visible');
+                    }
                 } catch (error) {
                     console.error('Error saving score:', error);
                     this.resultsCard.classList.add('visible');
@@ -1154,8 +1318,10 @@
             }
 
             async loadLeaderboard() {
-                const response = await fetch('api.php?action=leaderboard', { credentials: 'same-origin' });
+                const challengeQuery = this.challengeId ? `&challenge=${encodeURIComponent(this.challengeId)}` : '';
+                const response = await fetch(`api.php?action=leaderboard${challengeQuery}`, { credentials: 'same-origin' });
                 const data = await response.json();
+                this.resultsTitle.textContent = 'This challenge';
                 this.resultsCard.classList.add('visible');
                 this.resultsAccordion.replaceChildren();
 
@@ -1170,7 +1336,7 @@
                 if (!data.players.length) {
                     const note = document.createElement('p');
                     note.className = 'empty-results';
-                    note.textContent = 'No players have finished a game yet.';
+                    note.textContent = 'No players have finished this challenge yet.';
                     this.resultsAccordion.appendChild(note);
                     return;
                 }
@@ -1555,7 +1721,8 @@
                             beat: this.currentScore,
                             version: this.wordListVersion(),
                             mode: this.mode,
-                            wordCount: this.words.length
+                            wordCount: this.words.length,
+                            words: this.correctWordsFound
                         })
                     });
                     const data = await response.json();

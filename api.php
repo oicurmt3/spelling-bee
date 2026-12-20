@@ -205,6 +205,33 @@ function scores_file(string $dataDir): string
     return $dataDir . DIRECTORY_SEPARATOR . 'scores.json';
 }
 
+function prune_unshared_scores(array $results): array
+{
+    $kept = [];
+    foreach ($results as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+        $challengeId = (string) ($row['challengeId'] ?? '');
+        if ($challengeId !== '' && is_valid_id($challengeId)) {
+            $kept[] = $row;
+        }
+    }
+    return $kept;
+}
+
+function store_challenge_score(string $dataDir, array $result): void
+{
+    $scoresPath = scores_file($dataDir);
+    $scores = read_json_file($scoresPath, ['results' => []]);
+    $results = prune_unshared_scores(is_array($scores['results'] ?? null) ? $scores['results'] : []);
+    $results[] = $result;
+    if (count($results) > SCORE_KEEP) {
+        $results = array_slice($results, -SCORE_KEEP);
+    }
+    write_json_file($scoresPath, ['results' => $results]);
+}
+
 function attempts_file(string $dataDir): string
 {
     return $dataDir . DIRECTORY_SEPARATOR . 'attempts.json';
@@ -432,6 +459,8 @@ if ($action === 'save_challenge' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = bin2hex(random_bytes(16));
     }
 
+    $creatorWords = clean_words($body['words'] ?? [], $beat);
+    $creator = current_player($dataDir);
     $record = [
         'id' => $id,
         'hash' => $hash,
@@ -443,6 +472,9 @@ if ($action === 'save_challenge' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'createdAt' => $now,
         'lastSharedAt' => $now,
         'expiresAt' => $expiresAt,
+        'creatorId' => $creator['id'] ?? '',
+        'creatorName' => $creator['name'] ?? '',
+        'creatorWords' => $creatorWords ?? [],
     ];
 
     $path = challenge_path($challengeDir, $id);
@@ -451,11 +483,28 @@ if ($action === 'save_challenge' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!empty($existing['createdAt'])) {
             $record['createdAt'] = (int) $existing['createdAt'];
         }
+        if (!empty($existing['creatorId'])) {
+            $record['creatorId'] = (string) $existing['creatorId'];
+            $record['creatorName'] = (string) ($existing['creatorName'] ?? '');
+            $record['creatorWords'] = is_array($existing['creatorWords'] ?? null) ? $existing['creatorWords'] : [];
+        }
     }
 
     write_json_file($path, $record);
     $index[$hash] = $id;
     write_json_file($indexFile, $index);
+
+    if (!empty($record['creatorId'])) {
+        store_challenge_score($dataDir, [
+            'playerId' => (string) $record['creatorId'],
+            'name' => (string) ($record['creatorName'] ?? ''),
+            'mode' => $mode,
+            'score' => $beat,
+            'words' => is_array($record['creatorWords'] ?? null) ? $record['creatorWords'] : [],
+            'playedAt' => $now,
+            'challengeId' => $id,
+        ]);
+    }
 
     json_out(200, [
         'ok' => true,
@@ -521,6 +570,21 @@ if ($action === 'start_game' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $mode = normalize_mode($body['mode'] ?? 'classic');
+    $challengeId = strtolower((string) ($body['challengeId'] ?? ''));
+    if ($challengeId !== '') {
+        if (!is_valid_id($challengeId)) {
+            json_out(400, ['ok' => false, 'error' => 'invalid']);
+        }
+        $challengePath = challenge_path($challengeDir, $challengeId);
+        $challenge = is_file($challengePath) ? read_json_file($challengePath, []) : [];
+        if (!$challenge || (int) ($challenge['expiresAt'] ?? 0) < time()) {
+            json_out(410, ['ok' => false, 'error' => 'expired']);
+        }
+        if (normalize_mode($challenge['mode'] ?? 'classic') !== $mode) {
+            json_out(400, ['ok' => false, 'error' => 'mode']);
+        }
+    }
+
     $attemptId = bin2hex(random_bytes(16));
     $path = attempts_file($dataDir);
     $attempts = read_json_file($path, []);
@@ -534,6 +598,7 @@ if ($action === 'start_game' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'id' => $attemptId,
         'playerId' => $player['id'],
         'mode' => $mode,
+        'challengeId' => $challengeId,
         'ip' => client_ip(),
         'startedAt' => $now,
         'used' => false,
@@ -598,21 +663,23 @@ if ($action === 'submit_score' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         write_json_file($playersPath, $players);
     }
 
-    $scoresPath = scores_file($dataDir);
-    $scores = read_json_file($scoresPath, ['results' => []]);
-    $results = is_array($scores['results'] ?? null) ? $scores['results'] : [];
-    $results[] = [
-        'playerId' => $player['id'],
-        'name' => $player['name'],
-        'mode' => $mode,
-        'score' => $score,
-        'words' => $words,
-        'playedAt' => time(),
-    ];
-    if (count($results) > SCORE_KEEP) {
-        $results = array_slice($results, -SCORE_KEEP);
+    $challengeId = (string) ($attempt['challengeId'] ?? '');
+    if ($challengeId !== '' && is_valid_id($challengeId)) {
+        store_challenge_score($dataDir, [
+            'playerId' => $player['id'],
+            'name' => $player['name'],
+            'mode' => $mode,
+            'score' => $score,
+            'words' => $words,
+            'playedAt' => time(),
+            'challengeId' => $challengeId,
+        ]);
+    } else {
+        $scoresPath = scores_file($dataDir);
+        $scores = read_json_file($scoresPath, ['results' => []]);
+        $results = prune_unshared_scores(is_array($scores['results'] ?? null) ? $scores['results'] : []);
+        write_json_file($scoresPath, ['results' => $results]);
     }
-    write_json_file($scoresPath, ['results' => $results]);
 
     json_out(200, ['ok' => true]);
 }
@@ -624,10 +691,35 @@ if ($action === 'leaderboard' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         json_out(403, ['ok' => false, 'error' => 'locked']);
     }
 
+    $challengeId = strtolower((string) ($_GET['challenge'] ?? ''));
+    if ($challengeId === '' || !is_valid_id($challengeId)) {
+        json_out(200, ['ok' => true, 'players' => []]);
+    }
+
+    $challengePath = challenge_path($challengeDir, $challengeId);
+    $challenge = is_file($challengePath) ? read_json_file($challengePath, []) : [];
+    if (!$challenge || (int) ($challenge['expiresAt'] ?? 0) < time()) {
+        json_out(410, ['ok' => false, 'error' => 'expired']);
+    }
+
     $scores = read_json_file(scores_file($dataDir), ['results' => []]);
     $best = [];
-    foreach (($scores['results'] ?? []) as $row) {
+    if (!empty($challenge['creatorId'])) {
+        $creatorId = (string) $challenge['creatorId'];
+        $best[$creatorId] = [
+            'name' => (string) ($challenge['creatorName'] ?? ''),
+            'mode' => normalize_mode($challenge['mode'] ?? 'classic'),
+            'score' => (int) ($challenge['beat'] ?? 0),
+            'words' => is_array($challenge['creatorWords'] ?? null) ? array_values($challenge['creatorWords']) : [],
+            'playedAt' => (int) ($challenge['createdAt'] ?? 0),
+            'isYou' => $creatorId === $player['id'],
+        ];
+    }
+    foreach (prune_unshared_scores($scores['results'] ?? []) as $row) {
         if (!is_array($row) || empty($row['playerId'])) {
+            continue;
+        }
+        if ((string) ($row['challengeId'] ?? '') !== $challengeId) {
             continue;
         }
         $playerId = (string) $row['playerId'];
