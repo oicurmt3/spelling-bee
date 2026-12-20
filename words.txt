@@ -611,3 +611,155 @@
 **welfare** (The charity supports animal ________.) – ##welfair##
 **whether** (I do not know ________ to wait or leave.) – ##weather##
 **wilful** (The damage was not ________.) – ##willful##
+**adverse** (The storm created ________ conditions for sailing.) – ##averse##
+**advise** (The doctor will ________ you to rest for a week.) – ##advice##
+**aesthetic** (The new hall was judged on its ________ appeal.) – ##ascetic##
+**aisle** (The tinned fruit is in the third ________.) – ##isle##
+**allude** (The speaker did not ________ to the earlier dispute.) – ##elude##
+**amused** (The children were ________ by the puppet show.) – ##bemused##
+**appraise** (A dealer will ________ the paintings before the sale.) – ##apprise##
+**apprise** (Please ________ the team of any change to the roster.) – ##appraise##
+**ascetic** (The monk chose an ________ life with few comforts.) – ##aesthetic##
+**assure** (I ________ you the parcel will arrive tomorrow.) – ##ensure##
+**averse** (She is not ________ to working on weekends.) – ##adverse##
+**belief** (His ________ in the plan never wavered.) – ##believe##
+**bemused** (The complex plot left the audience ________.) – ##amused##
+**born** (She was ________ in Hobart in 1994.) – ##borne##
+**borne** (The illness is spread by mosquito-________ infection.) – ##born##
+**borrow** (May I ________ your umbrella until the rain stops?) – ##lend##
+**brake** (He pressed the ________ before the corner.) – ##break##
+**break** (Be careful not to ________ the glass jar.) – ##brake##
+**breath** (She took a deep ________ before diving in.) – ##breathe##
+**buy** (They want to ________ a house near the beach.) – ##by##
+**by** (The parcel was left ________ the front door.) – ##buy##
+**canvas** (The artist stretched a fresh ________ for the portrait.) – ##canvass##
+**canvass** (Volunteers will ________ the street for support.) – ##canvas##
+**cite** (Please ________ the source of that quotation.) – ##site##
+**complementary** (The two courses are ________ and work well together.) – ##complimentary##
+**complimentary** (Guests received a ________ breakfast.) – ##complementary##
+**continual** (The ________ interruptions made the meeting drag on.) – ##continuous##
+**continuance** (The grant ensured the ________ of the program.) – ##continuation##
+**continuation** (The second book is a ________ of the first.) – ##continuance##
+**continuous** (A ________ fence ran around the whole paddock.) – ##continual##
+**councillor** (The local ________ opened the new library.) – ##counsellor##
+**counsellor** (She spoke with a school ________ after the exams.) – ##councillor##
+**credible** (The witness gave a ________ account of the crash.) – ##credulous##
+**credulous** (The scam relied on ________ buyers.) – ##credible##
+**deep-seated** (The argument came from a ________ disagreement.) – ##deep-seeded##
+**defuse** (A calm reply helped ________ the argument.) – ##diffuse##
+**depreciate** (A new car will ________ quickly in the first year.) – ##deprecate##
+**deprecate** (The review did not ________ her earlier work.) – ##depreciate##
+**desert** (They crossed the ________ before sunset.) – ##dessert##
+**dessert** (We shared a fruit ________ after dinner.) – ##desert##
+**diffuse** (The scent began to ________ through the room.) – ##defuse##
+**disassemble** (He had to ________ the bike to fit it in the car.) – ##dissemble##
+**disburse** (The office will ________ the grant money on Friday.) – ##disperse##
+**disperse** (The crowd began to ________ after the speech.) – ##disburse##
+**dissemble** (She refused to ________ and told the truth.) – ##disassemble##
+**economic** (The report covered the ________ outlook for the year.) – ##economical##
+**economical** (Buying in bulk was the more ________ choice.) – ##economic##
+**elude** (The missing key continued to ________ him.) – ##allude##
+**emigrate** (Her grandparents decided to ________ from Greece.) – ##immigrate##
+**eminent** (An ________ surgeon led the review.) – ##imminent##
+**energise** (A short walk can ________ the whole team.) – ##enervate##
+**enervate** (The long commute began to ________ the staff.) – ##energise##
+**ensure** (Please ________ the gate is locked tonight.) – ##insure##
+**exacerbate** (Skipping the medicine will ________ the cough.) – ##exasperate##
+**exasperate** (The repeated delays began to ________ the passengers.) – ##exacerbate##
+**fewer** (There were ________ cars on the road after nine.) – ##less##
+**flaunt** (He likes to ________ his new watch.) – ##flout##
+**flounder** (Without a plan, the project began to ________.) – ##founder##
+**flout** (Drivers who ________ the speed limit risk a fine.) – ##flaunt##
+**forego** (The ________ chapter explained the method.) – ##forgo##
+**forgo** (She chose to ________ dessert.) – ##forego##
+**fortunate** (It was ________ that the spare key was nearby.) – ##fortuitous##
+**fortuitous** (Their meeting at the station was entirely ________.) – ##fortunate##
+**founder** (The damaged boat began to ________ in the swell.) – ##flounder##
+**hangar** (The plane was moved into the ________ overnight.) – ##hanger##
+**hanger** (He put his coat on a ________.) – ##hangar##
+**hear** (Did you ________ the announcement?) – ##here##
+**here** (Please leave the forms ________.) – ##hear##
+**hoard** (The squirrel kept a ________ of nuts.) – ##horde##
+**homogeneous** (The mixture should be smooth and ________.) – ##homogenous##
+**horde** (A ________ of shoppers waited for the doors to open.) – ##hoard##
+**hung** (The painting was ________ in the hallway.) – ##hanged##
+**imply** (His silence seemed to ________ agreement.) – ##infer##
+**immigrate** (They hope to ________ to Australia next year.) – ##emigrate##
+**infer** (From the wet coats, I could ________ it had rained.) – ##imply##
+**insure** (You should ________ the house before you move in.) – ##ensure##
+**isle** (They visited a small ________ off the coast.) – ##aisle##
+**its** (The dog wagged ________ tail.) – ##it's##
+**it's** (________ time to leave for the station.) – ##its##
+**jibe** (The two stories do not ________ with each other.) – ##jive##
+**lay** (Please ________ the book on the table.) – ##lie##
+**lead** (She will ________ the group through the gallery.) – ##led##
+**led** (He ________ the team to a narrow win.) – ##lead##
+**leeway** (The deadline left some ________ for changes.) – ##leadway##
+**lend** (Could you ________ me a pen?) – ##borrow##
+**less** (There is ________ milk in the jug than yesterday.) – ##fewer##
+**lie** (I need to ________ down for ten minutes.) – ##lay##
+**loathe** (I ________ waiting in long queues.) – ##loath##
+**loath** (She was ________ to cancel the booking.) – ##loathe##
+**luxuriant** (The valley was filled with ________ ferns.) – ##luxurious##
+**luxurious** (The hotel room was quiet and ________.) – ##luxuriant##
+**militate** (The delays will ________ against a quick finish.) – ##mitigate##
+**mitigate** (Shade trees can ________ the afternoon heat.) – ##militate##
+**noisome** (A ________ smell came from the blocked drain.) – ##noisy##
+**noisy** (The ________ motorbike woke the street.) – ##noisome##
+**oral** (The dentist checked his ________ health.) – ##verbal##
+**palette** (The painter mixed blue on the ________.) – ##palate##
+**palate** (The spicy sauce was too hot for her ________.) – ##palette##
+**pallet** (The boxes arrived on a wooden ________.) – ##palate##
+**peak** (They reached the ________ just after noon.) – ##peek##
+**peek** (She took a quick ________ at the answers.) – ##peak##
+**persecute** (The law must not be used to ________ a minority.) – ##prosecute##
+**perpetrate** (The gang tried to ________ the fraud online.) – ##perpetuate##
+**perpetuate** (The rumour will only ________ the confusion.) – ##perpetrate##
+**personal** (Please keep that ________ and do not share it.) – ##personnel##
+**perspective** (From this ________, the harbour looks smaller.) – ##prospective##
+**pique** (The old letter began to ________ her interest.) – ##peak##
+**practicable** (The shorter route is ________ in dry weather.) – ##practical##
+**prescribe** (The doctor may ________ a different medicine.) – ##proscribe##
+**prosecute** (The state decided to ________ the case.) – ##persecute##
+**proscribe** (The new rule will ________ smoking near the entrance.) – ##prescribe##
+**prospective** (She met a ________ buyer at the open house.) – ##perspective##
+**rain** (Heavy ________ closed the coastal road.) – ##reign##
+**raise** (Please ________ your hand if you need help.) – ##raze##
+**raze** (The old shed will be ________ to make room for a park.) – ##raise##
+**regimen** (The athlete followed a strict training ________.) – ##regiment##
+**regiment** (His grandfather served in an infantry ________.) – ##regimen##
+**regretful** (She felt ________ about the missed appointment.) – ##regrettable##
+**regrettable** (The delay was ________ but unavoidable.) – ##regretful##
+**reign** (The queen's ________ lasted many years.) – ##rein##
+**rein** (Pull the ________ gently to slow the horse.) – ##reign##
+**reluctant** (He was ________ to speak in front of the class.) – ##reticent##
+**reticent** (The shy student remained ________ during the debate.) – ##reluctant##
+**sensual** (The spa offered a calm and ________ retreat.) – ##sensuous##
+**sensuous** (The velvet had a rich, ________ texture.) – ##sensual##
+**sight** (The harbour bridge was a welcome ________.) – ##site##
+**simple** (The instructions were clear and ________.) – ##simplistic##
+**simplistic** (That ________ answer ignored the real cause.) – ##simple##
+**site** (The new school will be built on this ________.) – ##sight##
+**suit** (The blue jacket does not ________ the occasion.) – ##suite##
+**suite** (They booked a hotel ________ for the weekend.) – ##suit##
+**supposedly** (The meeting was ________ starting at noon.) – ##supposably##
+**taut** (Keep the rope ________ while you tie the knot.) – ##tout##
+**tenant** (The ________ paid the rent on the first of the month.) – ##tenet##
+**tenet** (Honesty is a central ________ of the code.) – ##tenant##
+**then** (We ate dinner and ________ walked home.) – ##than##
+**too** (The soup was ________ hot to drink.) – ##to##
+**to** (They walked ________ the station together.) – ##too##
+**tortuous** (The ________ track climbed through the hills.) – ##torturous##
+**torturous** (The long wait was ________.) – ##tortuous##
+**tout** (The posters ________ the concert as sold out.) – ##taut##
+**two** (She bought ________ tickets for the show.) – ##too##
+**verbal** (The agreement was ________, not written down.) – ##oral##
+**waive** (The club agreed to ________ the joining fee.) – ##wave##
+**warranty** (The fridge is still under ________.) – ##warrantee##
+**wave** (She gave a small ________ from the platform.) – ##waive##
+**well** (The repairs were done ________ and on time.) – ##good##
+**wether** (The farmer shore the old ________ in spring.) – ##weather##
+**who** (________ left the lights on?) – ##whom##
+**whom** (________ did you invite to the meeting?) – ##who##
+**whose** (________ bag is this on the chair?) – ##who's##
+**who's** (________ coming to the barbecue tonight?) – ##whose##
