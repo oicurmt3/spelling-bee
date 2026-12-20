@@ -1735,7 +1735,9 @@
                     const global = document.createElement('span');
                     global.className = `word-global ${entry.ok ? 'hit' : 'miss'}`;
                     const pct = document.createElement('span');
-                    pct.textContent = `${entry.ok ? stat.hit : stat.miss}%`;
+                    pct.textContent = entry.ok
+                        ? `${stat.hit}% got this correct`
+                        : `${stat.miss}% got this incorrect`;
                     const globalIcon = document.createElement('i');
                     globalIcon.className = `fas ${entry.ok ? 'fa-circle-check' : 'fa-circle-xmark'}`;
                     globalIcon.setAttribute('aria-hidden', 'true');
