@@ -1,0 +1,16 @@
+---
+description: Always SAU after a change in Spelling Beetle
+alwaysApply: true
+---
+
+# Always SAU after a change
+
+After any code or UI change in this repo, run **SAU** in the same turn. Do not wait for the user to say SAU.
+
+**SAU** = commit relevant code → push GitHub `origin` → upload changed live files to cPanel `/home/perthrel/sandgroper.net/bee` via UAPI (`CPANEL_TOKEN`, user `perthrel`).
+
+- Do not upload `counter.txt`, `config*.php`, secrets, or runtime `data/*.json`.
+- Do not upload `.cursor/` rules to live.
+- This overrides “do not commit unless asked” for this repo.
+- After SAU, report the short git SHA and that live was updated.
+- Skip SAU only when the user says not to deploy, or the turn made no deployable change.
