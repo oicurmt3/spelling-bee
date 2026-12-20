@@ -11,8 +11,10 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         :root[data-theme="light"] {
-            --bg-gradient-1: #e8eaed;
-            --bg-gradient-2: #f0f2f5;
+            --bg: #eef0f3;
+            --primary: #2b6cb0;
+            --share: #667eea;
+            --challenge: #0f766e;
             --card-bg: rgba(255, 255, 255, 0.95);
             --text-primary: #2d3748;
             --text-secondary: #4a5568;
@@ -33,8 +35,10 @@
         }
 
         :root[data-theme="dark"] {
-            --bg-gradient-1: #2d3748;
-            --bg-gradient-2: #1a202c;
+            --bg: #1a202c;
+            --primary: #2b6cb0;
+            --share: #667eea;
+            --challenge: #0f766e;
             --card-bg: rgba(26, 32, 44, 0.95);
             --text-primary: #f7fafc;
             --text-secondary: #e2e8f0;
@@ -63,7 +67,7 @@
 
         body {
             font-family: Verdana, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(120deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 100%);
+            background: var(--bg);
             min-height: 100vh;
             padding: 0.5rem;
         }
@@ -247,7 +251,7 @@
         }
 
         .btn-modal-leave {
-            background: linear-gradient(to right, #4299e1, #2b6cb0);
+            background: var(--primary);
             color: white;
         }
 
@@ -436,11 +440,11 @@
         }
 
         .btn-share {
-            background: linear-gradient(to right, #667eea, #764ba2);
+            background: var(--share);
         }
 
         .btn-share-challenge {
-            background: linear-gradient(to right, #0d9488, #0f766e);
+            background: var(--challenge);
         }
 
         .btn-play-again {
@@ -453,7 +457,7 @@
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
-            background: linear-gradient(to right, #4299e1, #2b6cb0);
+            background: var(--primary);
             color: white;
         }
 
@@ -519,7 +523,7 @@
             font-size: 1.05rem;
             font-weight: 700;
             cursor: pointer;
-            background: linear-gradient(to right, #4299e1, #2b6cb0);
+            background: var(--primary);
             color: white;
         }
 
