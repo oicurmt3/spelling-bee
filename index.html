@@ -122,7 +122,17 @@
             display: flex;
             gap: 0.5rem;
             justify-content: center;
+            align-items: center;
             margin-top: 1rem;
+        }
+
+        .rename-toggle {
+            width: 44px;
+            height: 44px;
+        }
+
+        .rename-toggle[hidden] {
+            display: none;
         }
 
         .game-card {
@@ -142,6 +152,10 @@
             color: var(--text-primary);
             text-align: center;
             margin-bottom: 0.5rem;
+        }
+
+        h1.title {
+            white-space: nowrap;
         }
 
         .subtitle {
@@ -545,7 +559,8 @@
             margin-bottom: 0.6rem;
         }
 
-        .btn-name {
+        .btn-name,
+        .btn-keep-name {
             width: 100%;
             min-height: 44px;
             border: none;
@@ -553,8 +568,22 @@
             font-size: 1.05rem;
             font-weight: 700;
             cursor: pointer;
+        }
+
+        .btn-name {
             background: var(--primary);
             color: white;
+        }
+
+        .btn-keep-name {
+            margin-top: 0.5rem;
+            background: var(--context-bg);
+            color: var(--text-primary);
+            border: 2px solid var(--btn-border);
+        }
+
+        .btn-keep-name[hidden] {
+            display: none;
         }
 
         .name-error {
@@ -642,6 +671,7 @@
 
         @media (max-width: 480px) {
             .title { font-size: 2rem; }
+            h1.title { font-size: 1.7rem; }
             .game-card { padding: 1rem; }
             .word-buttons { flex-direction: column; }
             .word-btn {
@@ -679,6 +709,10 @@
                 display: none;
             }
         }
+
+        @media (max-width: 360px) {
+            h1.title { font-size: 1.55rem; }
+        }
     </style>
 </head>
 <body>
@@ -695,6 +729,7 @@
                 <div class="name-error" id="nameError" aria-live="polite"></div>
                 <input id="playerName" name="playerName" maxlength="20" autocomplete="nickname" enterkeyhint="go" placeholder="Your name">
                 <button type="submit" class="btn-name" id="saveNameBtn">Start playing</button>
+                <button type="button" class="btn-keep-name" id="keepNameBtn" hidden>Keep name</button>
             </form>
 
             <div class="play-area hidden" id="playArea">
@@ -767,6 +802,9 @@
             <div class="controls-wrapper">
                 <button class="theme-toggle" id="themeToggle">
                     <i class="fas fa-sun"></i>
+                </button>
+                <button class="theme-toggle rename-toggle" id="renameBtn" type="button" aria-label="Change name" title="Change name" hidden>
+                    <i class="fas fa-user-pen" aria-hidden="true"></i>
                 </button>
                 <button class="mute-toggle sound-effects" id="muteToggle" type="button" aria-label="Win and lose sounds">
                     <i class="fas fa-volume-down" aria-hidden="true"></i>
@@ -985,6 +1023,8 @@
                 this.nameInput = document.getElementById('playerName');
                 this.nameError = document.getElementById('nameError');
                 this.saveNameBtn = document.getElementById('saveNameBtn');
+                this.keepNameBtn = document.getElementById('keepNameBtn');
+                this.renameBtn = document.getElementById('renameBtn');
                 this.playArea = document.getElementById('playArea');
                 this.ownWordsCard = document.getElementById('ownWordsCard');
                 this.resultsCard = document.getElementById('resultsCard');
@@ -994,6 +1034,8 @@
                 this.stayChallengeBtn = document.getElementById('stayChallengeBtn');
                 this.leaveChallengeBtn = document.getElementById('leaveChallengeBtn');
                 this.pendingMode = null;
+                this.renamingName = false;
+                this.resultsWereVisible = false;
             }
 
             initializeEventListeners() {
@@ -1003,6 +1045,8 @@
                 this.shareBtn.addEventListener('click', () => this.shareGame());
                 this.shareChallengeBtn.addEventListener('click', () => this.shareChallenge());
                 this.speakBtn.addEventListener('click', () => this.speakContext());
+                this.renameBtn.addEventListener('click', () => this.openRename());
+                this.keepNameBtn.addEventListener('click', () => this.cancelRename());
                 this.nameForm.addEventListener('submit', (e) => {
                     e.preventDefault();
                     this.registerName();
@@ -1031,6 +1075,11 @@
                         return;
                     }
                     if (this.nameGate.classList.contains('visible')) {
+                        if (e.key === 'Escape' && this.renamingName) {
+                            e.preventDefault();
+                            this.cancelRename();
+                            return;
+                        }
                         if (e.key === 'Enter') {
                             e.preventDefault();
                             this.registerName();
@@ -1322,9 +1371,45 @@
             }
 
             showPlayUi() {
+                this.renamingName = false;
                 this.nameGate.classList.remove('visible');
                 this.playArea.classList.remove('hidden');
                 this.ownWordsCard.classList.remove('hidden');
+                this.renameBtn.hidden = false;
+                this.keepNameBtn.hidden = true;
+                this.saveNameBtn.textContent = 'Start playing';
+                const label = this.nameGate.querySelector('label');
+                if (label) label.textContent = 'Enter your name to play';
+                if (this.resultsWereVisible) {
+                    this.resultsCard.classList.add('visible');
+                    this.resultsWereVisible = false;
+                }
+                this.resumeTimedClock();
+            }
+
+            openRename() {
+                if (!this.playerName) return;
+                this.renamingName = true;
+                this.resultsWereVisible = this.resultsCard.classList.contains('visible');
+                this.resultsCard.classList.remove('visible');
+                this.pauseTimedClock();
+                this.playArea.classList.add('hidden');
+                this.ownWordsCard.classList.add('hidden');
+                this.renameBtn.hidden = true;
+                this.nameInput.value = this.playerName;
+                this.nameError.classList.remove('visible');
+                this.saveNameBtn.textContent = 'Save name';
+                this.keepNameBtn.hidden = false;
+                const label = this.nameGate.querySelector('label');
+                if (label) label.textContent = 'Change your name';
+                this.nameGate.classList.add('visible');
+                this.nameInput.focus();
+                this.nameInput.select();
+            }
+
+            cancelRename() {
+                if (!this.renamingName) return;
+                this.showPlayUi();
             }
 
             async boot() {
@@ -1360,12 +1445,23 @@
                     });
                     const data = await response.json();
                     if (!response.ok || !data.ok) {
-                        this.showNameError('Please enter a name using letters, numbers, spaces, or hyphens.');
+                        if (response.status === 429) {
+                            this.showNameError('Too many name changes. Please try again later.');
+                        } else if (response.status === 400) {
+                            this.showNameError('Please enter a name using letters, numbers, spaces, or hyphens.');
+                        } else {
+                            this.showNameError('Could not save your name. Please try again.');
+                        }
                         return;
                     }
+                    const renaming = this.renamingName;
                     this.playerName = data.name;
                     this.showPlayUi();
-                    await this.loadWords();
+                    if (!renaming) {
+                        await this.loadWords();
+                    } else if (this.challengeId) {
+                        this.loadLeaderboard();
+                    }
                 } catch (error) {
                     console.error('Error saving name:', error);
                     this.showNameError('Could not save your name. Please try again.');

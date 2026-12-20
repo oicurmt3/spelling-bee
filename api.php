@@ -269,6 +269,42 @@ function set_player_cookie(string $value, bool $secure): void
     ]);
 }
 
+function rename_player(string $dataDir, string $challengeDir, string $playerId, string $name): void
+{
+    $playersPath = players_file($dataDir);
+    $store = read_json_file($playersPath, ['players' => [], 'names' => []]);
+    if (!isset($store['players'][$playerId]) || !is_array($store['players'][$playerId])) {
+        return;
+    }
+    $store['players'][$playerId]['name'] = $name;
+    write_json_file($playersPath, $store);
+
+    $scoresPath = scores_file($dataDir);
+    $scores = read_json_file($scoresPath, ['results' => []]);
+    $results = is_array($scores['results'] ?? null) ? $scores['results'] : [];
+    $changed = false;
+    foreach ($results as $index => $row) {
+        if (is_array($row) && (string) ($row['playerId'] ?? '') === $playerId) {
+            $results[$index]['name'] = $name;
+            $changed = true;
+        }
+    }
+    if ($changed) {
+        write_json_file($scoresPath, ['results' => $results]);
+    }
+
+    if (!is_dir($challengeDir)) {
+        return;
+    }
+    foreach (glob($challengeDir . DIRECTORY_SEPARATOR . '*.json') ?: [] as $challengePath) {
+        $challenge = read_json_file($challengePath, []);
+        if ((string) ($challenge['creatorId'] ?? '') === $playerId) {
+            $challenge['creatorName'] = $name;
+            write_json_file($challengePath, $challenge);
+        }
+    }
+}
+
 function current_player(string $dataDir): ?array
 {
     $raw = (string) ($_COOKIE[PLAYER_COOKIE] ?? '');
@@ -524,19 +560,22 @@ if ($action === 'player_status' && $_SERVER['REQUEST_METHOD'] === 'GET') {
 }
 
 if ($action === 'register_player' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-    rate_limit($rateFile, 'register', RATE_REGISTER_LIMIT);
     $body = read_body();
     require_csrf($body);
-
-    $existing = current_player($dataDir);
-    if ($existing !== null) {
-        json_out(200, ['ok' => true, 'name' => $existing['name'], 'hasPlayed' => !empty($existing['hasPlayed'])]);
-    }
 
     $name = normalize_name((string) ($body['name'] ?? ''));
     if ($name === null) {
         json_out(400, ['ok' => false, 'error' => 'name']);
     }
+
+    $existing = current_player($dataDir);
+    if ($existing !== null) {
+        rate_limit($rateFile, 'rename', 20);
+        rename_player($dataDir, $challengeDir, (string) $existing['id'], $name);
+        json_out(200, ['ok' => true, 'name' => $name, 'hasPlayed' => !empty($existing['hasPlayed'])]);
+    }
+
+    rate_limit($rateFile, 'register', RATE_REGISTER_LIMIT);
 
     $path = players_file($dataDir);
     $store = read_json_file($path, ['players' => [], 'names' => []]);
