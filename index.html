@@ -131,7 +131,8 @@
             height: 44px;
         }
 
-        .rename-toggle[hidden] {
+        .rename-toggle[hidden],
+        .mute-toggle[hidden] {
             display: none;
         }
 
@@ -1025,6 +1026,7 @@
                 this.saveNameBtn = document.getElementById('saveNameBtn');
                 this.keepNameBtn = document.getElementById('keepNameBtn');
                 this.renameBtn = document.getElementById('renameBtn');
+                this.muteToggle = document.getElementById('muteToggle');
                 this.playArea = document.getElementById('playArea');
                 this.ownWordsCard = document.getElementById('ownWordsCard');
                 this.resultsCard = document.getElementById('resultsCard');
@@ -1376,6 +1378,7 @@
                 this.playArea.classList.remove('hidden');
                 this.ownWordsCard.classList.remove('hidden');
                 this.renameBtn.hidden = false;
+                this.muteToggle.hidden = false;
                 this.keepNameBtn.hidden = true;
                 this.saveNameBtn.textContent = 'Start playing';
                 const label = this.nameGate.querySelector('label');
@@ -1396,6 +1399,7 @@
                 this.playArea.classList.add('hidden');
                 this.ownWordsCard.classList.add('hidden');
                 this.renameBtn.hidden = true;
+                this.muteToggle.hidden = true;
                 this.nameInput.value = this.playerName;
                 this.nameError.classList.remove('visible');
                 this.saveNameBtn.textContent = 'Save name';
