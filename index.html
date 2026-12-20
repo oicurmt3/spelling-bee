@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Spelling Beetle - choose the correct word</title>
     <meta property="og:title" content="Spelling Beetle">
-    <meta property="og:description" content="Choose the correct spelling (British English). How far can you get without a mistake?">
+    <meta property="og:description" content="Choose the correct spelling. How far can you get without a mistake?">
     <meta property="og:type" content="website">
     <meta property="og:url" content="">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
@@ -131,12 +131,25 @@
         }
 
         .stat {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
             font-size: 1rem;
             font-weight: 600;
             padding: 0.4rem 0.8rem;
             border-radius: 8px;
             min-width: 100px;
             text-align: center;
+            white-space: nowrap;
+        }
+
+        .stat[hidden] {
+            display: none;
+        }
+
+        .stat-emoji {
+            display: none;
         }
 
         .score {
@@ -397,14 +410,15 @@
 
         .share-buttons {
             display: flex;
-            flex-direction: column;
+            flex-direction: row;
             gap: 0.6rem;
             margin-top: 1rem;
         }
 
         .btn-share,
         .btn-share-challenge {
-            width: 100%;
+            flex: 1 1 0;
+            width: auto;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -418,6 +432,7 @@
             transition: all 0.2s;
             color: white;
             min-height: 44px;
+            white-space: nowrap;
         }
 
         .btn-share {
@@ -467,14 +482,6 @@
         .word-number {
             color: var(--text-secondary);
             font-weight: 600;
-        }
-
-        .player-bar {
-            text-align: center;
-            color: var(--text-secondary);
-            font-size: 0.95rem;
-            font-weight: 600;
-            margin-bottom: 0.8rem;
         }
 
         .name-gate {
@@ -608,6 +615,35 @@
                 font-size: 1.2rem;
                 padding: 1rem;
             }
+            .stats {
+                flex-wrap: nowrap;
+                gap: 0.35rem;
+            }
+            .stat {
+                min-width: 0;
+                flex: 1 1 0;
+                padding: 0.4rem 0.3rem;
+                font-size: 0.95rem;
+            }
+            .stat-label {
+                display: none;
+            }
+            .stat-emoji {
+                display: inline;
+                line-height: 1;
+            }
+            .share-buttons {
+                gap: 0.45rem;
+            }
+            .btn-share,
+            .btn-share-challenge {
+                padding: 0.7rem;
+                font-size: 1.25rem;
+            }
+            .btn-share .share-label,
+            .btn-share-challenge .share-label {
+                display: none;
+            }
         }
     </style>
 </head>
@@ -619,7 +655,6 @@
     <div class="container">
         <div class="game-card">
             <h1 class="title">Spelling Beetle</h1>
-            <p class="player-bar" id="playerBar" hidden></p>
 
             <form class="name-gate" id="nameGate" action="#" method="post">
                 <label for="playerName">Enter your name to play</label>
@@ -629,7 +664,7 @@
             </form>
 
             <div class="play-area hidden" id="playArea">
-            <p class="subtitle" id="modeSubtitle">Choose the correct spelling (British English)</p>
+            <p class="subtitle" id="modeSubtitle">Choose the correct spelling</p>
 
             <div class="mode-picker" id="modePicker" role="group" aria-label="Game mode">
                 <button type="button" class="mode-btn active" data-mode="classic">Until miss</button>
@@ -638,10 +673,25 @@
             </div>
 
             <div class="stats">
-                <div class="stat score" id="score" aria-live="polite">Score: 0</div>
-                <div class="stat high-score" id="highScore" aria-live="polite">High: 0</div>
-                <div class="stat progress-stat" id="progressStat" aria-live="polite" hidden>0 / 25</div>
-                <div class="stat timer-stat" id="timerStat" aria-live="polite" hidden>Time: 60</div>
+                <div class="stat score" id="score" aria-live="polite" aria-label="Score: 0">
+                    <span class="stat-label">Score:</span>
+                    <span class="stat-emoji" aria-hidden="true">⭐</span>
+                    <span class="stat-value">0</span>
+                </div>
+                <div class="stat high-score" id="highScore" aria-live="polite" aria-label="High: 0">
+                    <span class="stat-label">High:</span>
+                    <span class="stat-emoji" aria-hidden="true">🏆</span>
+                    <span class="stat-value">0</span>
+                </div>
+                <div class="stat progress-stat" id="progressStat" aria-live="polite" aria-label="Progress: 0 / 25" hidden>
+                    <span class="stat-emoji" aria-hidden="true">📝</span>
+                    <span class="stat-value">0 / 25</span>
+                </div>
+                <div class="stat timer-stat" id="timerStat" aria-live="polite" aria-label="Time: 60" hidden>
+                    <span class="stat-label">Time:</span>
+                    <span class="stat-emoji" aria-hidden="true">⏱</span>
+                    <span class="stat-value">60</span>
+                </div>
             </div>
 
             <div id="challengeBanner" class="challenge-banner" aria-live="polite"></div>
@@ -661,13 +711,13 @@
             </div>
 
             <div class="share-buttons">
-                <button id="shareBtn" class="btn-share">
-                    <i class="fas fa-share-alt"></i>
-                    Share Score
+                <button id="shareBtn" class="btn-share" aria-label="Share Score" title="Share Score">
+                    <i class="fas fa-share-alt" aria-hidden="true"></i>
+                    <span class="share-label">Share Score</span>
                 </button>
-                <button id="shareChallengeBtn" class="btn-share-challenge">
-                    <i class="fas fa-flag-checkered"></i>
-                    Share Challenge
+                <button id="shareChallengeBtn" class="btn-share-challenge" aria-label="Share Challenge" title="Share Challenge">
+                    <i class="fas fa-flag-checkered" aria-hidden="true"></i>
+                    <span class="share-label">Share Challenge</span>
                 </button>
             </div>
 
@@ -862,7 +912,6 @@
                 this.nameInput = document.getElementById('playerName');
                 this.nameError = document.getElementById('nameError');
                 this.saveNameBtn = document.getElementById('saveNameBtn');
-                this.playerBar = document.getElementById('playerBar');
                 this.playArea = document.getElementById('playArea');
                 this.ownWordsCard = document.getElementById('ownWordsCard');
                 this.resultsCard = document.getElementById('resultsCard');
@@ -1024,7 +1073,7 @@
                 } else if (this.mode === 'timed') {
                     this.modeSubtitle.textContent = 'Spell as many as you can in 1 minute. A miss costs 5 seconds.';
                 } else {
-                    this.modeSubtitle.textContent = 'Choose the correct spelling (British English)';
+                    this.modeSubtitle.textContent = 'Choose the correct spelling';
                 }
 
                 this.progressDisplay.hidden = this.mode !== 'twentyfive';
@@ -1203,8 +1252,6 @@
                 this.nameGate.classList.remove('visible');
                 this.playArea.classList.remove('hidden');
                 this.ownWordsCard.classList.remove('hidden');
-                this.playerBar.hidden = false;
-                this.playerBar.textContent = `Playing as ${this.playerName}`;
             }
 
             async boot() {
@@ -1448,13 +1495,19 @@
                 }
             }
 
+            setStat(statEl, label, value) {
+                const valueEl = statEl.querySelector('.stat-value');
+                if (valueEl) valueEl.textContent = value;
+                statEl.setAttribute('aria-label', `${label}: ${value}`);
+            }
+
             updateScore() {
                 const hideLiveScore = this.mode === 'twentyfive' && this.gameState === 'playing';
-                this.scoreDisplay.textContent = hideLiveScore ? 'Score: —' : `Score: ${this.currentScore}`;
-                this.highScoreDisplay.textContent = `High: ${this.highScore}`;
-                this.progressDisplay.textContent = `${Math.min(this.answersGiven, 25)} / 25`;
+                this.setStat(this.scoreDisplay, 'Score', hideLiveScore ? '—' : String(this.currentScore));
+                this.setStat(this.highScoreDisplay, 'High', String(this.highScore));
+                this.setStat(this.progressDisplay, 'Progress', `${Math.min(this.answersGiven, 25)} / 25`);
                 const secondsLeft = Math.ceil(this.timeLeftMs / 1000);
-                this.timerDisplay.textContent = `Time: ${secondsLeft}`;
+                this.setStat(this.timerDisplay, 'Time', String(secondsLeft));
                 this.timerDisplay.classList.toggle('urgent', this.mode === 'timed' && secondsLeft <= 10);
                 this.updateModeUi();
             }
