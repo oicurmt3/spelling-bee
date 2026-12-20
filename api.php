@@ -130,6 +130,23 @@ function is_valid_id(string $id): bool
     return (bool) preg_match('/^[a-f0-9]{32}$/', $id);
 }
 
+function is_valid_challenge_id(string $id): bool
+{
+    return (bool) preg_match('/^(?:[a-f0-9]{8}|[a-f0-9]{32})$/', $id);
+}
+
+function new_challenge_id(string $challengeDir): string
+{
+    for ($attempt = 0; $attempt < 12; $attempt++) {
+        $id = bin2hex(random_bytes(4));
+        if (!is_file(challenge_path($challengeDir, $id))) {
+            return $id;
+        }
+    }
+
+    return bin2hex(random_bytes(16));
+}
+
 function purge_expired(string $challengeDir, string $indexFile): array
 {
     $now = time();
@@ -150,7 +167,7 @@ function purge_expired(string $challengeDir, string $indexFile): array
     }
 
     foreach ($index as $hash => $id) {
-        if (!is_string($id) || !is_valid_id($id) || !is_file(challenge_path($challengeDir, $id))) {
+        if (!is_string($id) || !is_valid_challenge_id($id) || !is_file(challenge_path($challengeDir, $id))) {
             unset($index[$hash]);
             $changed = true;
         }
@@ -280,7 +297,7 @@ function prune_unshared_scores(array $results): array
             continue;
         }
         $challengeId = (string) ($row['challengeId'] ?? '');
-        if ($challengeId !== '' && is_valid_id($challengeId)) {
+        if ($challengeId !== '' && is_valid_challenge_id($challengeId)) {
             $kept[] = $row;
         }
     }
@@ -576,7 +593,7 @@ if ($action === 'csrf' && $_SERVER['REQUEST_METHOD'] === 'GET') {
 if ($action === 'get_challenge' && $_SERVER['REQUEST_METHOD'] === 'GET') {
     rate_limit($rateFile, 'get', RATE_GET_LIMIT);
     $id = strtolower((string) ($_GET['id'] ?? ''));
-    if (!is_valid_id($id)) {
+    if (!is_valid_challenge_id($id)) {
         json_out(400, ['ok' => false, 'error' => 'invalid']);
     }
 
@@ -641,7 +658,7 @@ if ($action === 'save_challenge' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = '';
 
     $requestedId = strtolower((string) ($body['id'] ?? ''));
-    if ($requestedId !== '' && is_valid_id($requestedId)) {
+    if ($requestedId !== '' && is_valid_challenge_id($requestedId)) {
         $existingPath = challenge_path($challengeDir, $requestedId);
         if (is_file($existingPath)) {
             $existing = read_json_file($existingPath, []);
@@ -651,7 +668,7 @@ if ($action === 'save_challenge' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    if ($id === '' && isset($index[$hash]) && is_valid_id((string) $index[$hash])) {
+    if ($id === '' && isset($index[$hash]) && is_valid_challenge_id((string) $index[$hash])) {
         $candidate = (string) $index[$hash];
         $candidatePath = challenge_path($challengeDir, $candidate);
         if (is_file($candidatePath)) {
@@ -662,8 +679,20 @@ if ($action === 'save_challenge' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    if ($id === '') {
-        $id = bin2hex(random_bytes(16));
+    if ($id !== '' && strlen($id) === 32 && isset($index[$hash]) && preg_match('/^[a-f0-9]{8}$/', (string) $index[$hash])) {
+        $short = (string) $index[$hash];
+        $shortPath = challenge_path($challengeDir, $short);
+        if (is_file($shortPath)) {
+            $existing = read_json_file($shortPath, []);
+            if (($existing['hash'] ?? '') === $hash && (int) ($existing['expiresAt'] ?? 0) >= $now) {
+                $id = $short;
+            }
+        }
+    }
+
+    $legacyId = (strlen($id) === 32) ? $id : '';
+    if ($id === '' || strlen($id) === 32) {
+        $id = new_challenge_id($challengeDir);
     }
 
     $creatorWords = clean_words($body['words'] ?? [], $beat);
@@ -694,8 +723,15 @@ if ($action === 'save_challenge' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     ];
 
     $path = challenge_path($challengeDir, $id);
-    if (is_file($path)) {
-        $existing = read_json_file($path, []);
+    $existing = is_file($path) ? read_json_file($path, []) : [];
+    if (!$existing && $legacyId !== '') {
+        $legacyPath = challenge_path($challengeDir, $legacyId);
+        $legacy = is_file($legacyPath) ? read_json_file($legacyPath, []) : [];
+        if (($legacy['hash'] ?? '') === $hash) {
+            $existing = $legacy;
+        }
+    }
+    if ($existing) {
         if (!empty($existing['createdAt'])) {
             $record['createdAt'] = (int) $existing['createdAt'];
         }
@@ -795,7 +831,7 @@ if ($action === 'start_game' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $mode = normalize_mode($body['mode'] ?? 'classic');
     $challengeId = strtolower((string) ($body['challengeId'] ?? ''));
     if ($challengeId !== '') {
-        if (!is_valid_id($challengeId)) {
+        if (!is_valid_challenge_id($challengeId)) {
             json_out(400, ['ok' => false, 'error' => 'invalid']);
         }
         $challengePath = challenge_path($challengeDir, $challengeId);
@@ -895,7 +931,7 @@ if ($action === 'submit_score' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $challengeId = (string) ($attempt['challengeId'] ?? '');
-    if ($challengeId !== '' && is_valid_id($challengeId)) {
+    if ($challengeId !== '' && is_valid_challenge_id($challengeId)) {
         store_challenge_score($dataDir, [
             'playerId' => $player['id'],
             'name' => $player['name'],
@@ -931,7 +967,7 @@ if ($action === 'leaderboard' && $_SERVER['REQUEST_METHOD'] === 'GET') {
     }
 
     $challengeId = strtolower((string) ($_GET['challenge'] ?? ''));
-    if ($challengeId === '' || !is_valid_id($challengeId)) {
+    if ($challengeId === '' || !is_valid_challenge_id($challengeId)) {
         json_out(200, ['ok' => true, 'players' => []]);
     }
 

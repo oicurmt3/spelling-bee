@@ -1335,7 +1335,7 @@
                 const params = new URLSearchParams(window.location.search);
                 const id = (params.get('c') || '').trim().toLowerCase();
                 if (!id) return { status: 'none' };
-                if (!/^[a-f0-9]{32}$/.test(id)) return { status: 'invalid' };
+                if (!/^(?:[a-f0-9]{8}|[a-f0-9]{32})$/.test(id)) return { status: 'invalid' };
 
                 try {
                     const response = await fetch(`api.php?action=get_challenge&id=${encodeURIComponent(id)}`, {
@@ -2055,20 +2055,27 @@
                 if (this.mode === 'timed') this.startTimedClock();
             }
 
+            shareBaseUrl() {
+                const url = new URL(window.location.href);
+                const path = url.pathname.replace(/index\.html$/i, '');
+                return url.origin + path;
+            }
+
             sharePayload(title, text, url) {
+                const message = `${text}\n${url}`;
                 if (navigator.share) {
                     navigator.share({ title, text, url }).catch(console.error);
                 } else {
-                    navigator.clipboard.writeText(text)
+                    navigator.clipboard.writeText(message)
                         .then(() => alert('Copied to clipboard!'))
                         .catch(console.error);
                 }
             }
 
             shareGame() {
-                const url = window.location.href.split('?')[0];
+                const url = this.shareBaseUrl();
                 const words = this.shareWordLines();
-                const text = `I scored ${this.currentScore} points in Spelling Beetle (${this.modeLabel()})!${words ? `\n${words}` : ''}\nCan you beat my score? ${url}`;
+                const text = `I scored ${this.currentScore} points in Spelling Beetle (${this.modeLabel()})!${words ? `\n${words}` : ''}\nCan you beat my score?`;
                 this.sharePayload('Spelling Beetle Challenge', text, url);
             }
 
@@ -2101,9 +2108,8 @@
                     }
 
                     this.challengeId = data.id;
-                    const baseUrl = window.location.href.split('?')[0];
-                    const url = `${baseUrl}?c=${encodeURIComponent(data.id)}`;
-                    const text = `I scored ${this.currentScore} in Spelling Beetle (${this.modeLabel()}). Play the same word sequence and try to beat my score: ${url}`;
+                    const url = `${this.shareBaseUrl()}?c=${encodeURIComponent(data.id)}`;
+                    const text = `I scored ${this.currentScore} in Spelling Beetle (${this.modeLabel()}). Play the same word sequence and try to beat my score.`;
                     this.sharePayload('Spelling Beetle Sequence Challenge', text, url);
                 } catch (error) {
                     console.error('Error sharing challenge:', error);
@@ -2116,7 +2122,10 @@
 
         window.addEventListener('load', () => {
             const ogUrl = document.querySelector('meta[property="og:url"]');
-            if (ogUrl) ogUrl.setAttribute('content', window.location.href.split('?')[0]);
+            if (ogUrl) {
+                const ogPath = window.location.pathname.replace(/index\.html$/i, '');
+                ogUrl.setAttribute('content', window.location.origin + ogPath);
+            }
             new SpellingGame();
             updateVisitCounter();
         });
