@@ -1732,10 +1732,8 @@
                 if (entry.ok) {
                     text.textContent = entry.correct;
                 } else {
-                    const picked = document.createElement('span');
-                    picked.className = 'miss-picked';
-                    picked.textContent = entry.picked;
-                    text.append(picked, ` → ${entry.correct}`);
+                    text.classList.add('miss-picked');
+                    text.textContent = entry.picked;
                 }
 
                 const mark = document.createElement('span');
@@ -1771,7 +1769,7 @@
                 if (!this.answeredWords.length) return '';
                 return this.answeredWords.map((entry, index) => {
                     if (entry.ok) return `${index + 1}. ✓ ${entry.correct}`;
-                    return `${index + 1}. ✗ ${entry.picked} → ${entry.correct} (${this.missMarkFor(this.mode)})`;
+                    return `${index + 1}. ✗ ${entry.picked} (${this.missMarkFor(this.mode)})`;
                 }).join('\n');
             }
 
