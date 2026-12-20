@@ -561,6 +561,14 @@
             white-space: nowrap;
         }
 
+        .word-global {
+            margin-left: auto;
+        }
+
+        .word-mark + .word-global {
+            margin-left: 0;
+        }
+
         .word-mark.ok {
             color: var(--correct-bg);
         }
@@ -568,6 +576,23 @@
         .word-mark.miss-classic,
         .word-mark.miss-twentyfive,
         .word-mark.miss-timed {
+            color: var(--incorrect-bg);
+        }
+
+        .word-global {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .word-global.hit {
+            color: var(--correct-bg);
+        }
+
+        .word-global.miss {
             color: var(--incorrect-bg);
         }
 
@@ -995,6 +1020,7 @@
                 this.highScore = this.readHighScore(this.mode);
                 this.correctWordsFound = [];
                 this.answeredWords = [];
+                this.wordStats = {};
                 this.currentWord = null;
                 this.gameState = 'playing';
                 this.challengeDeck = null;
@@ -1443,6 +1469,7 @@
                         this.playerName = data.name;
                         this.showPlayUi();
                         await this.loadWords();
+                        await this.loadWordStats();
                         return;
                     }
                 } catch (error) {
@@ -1481,6 +1508,7 @@
                     this.showPlayUi();
                     if (!renaming) {
                         await this.loadWords();
+                        await this.loadWordStats();
                     } else if (this.challengeId) {
                         this.loadLeaderboard();
                     }
@@ -1534,6 +1562,10 @@
                     this.attemptId = '';
                     if (!response.ok || !data.ok) {
                         throw new Error(data.error || 'submit');
+                    }
+                    if (data.stats && typeof data.stats === 'object') {
+                        this.wordStats = data.stats;
+                        this.updateCorrectWordsList();
                     }
                     if (this.challengeId) {
                         await this.loadLeaderboard();
@@ -1738,10 +1770,40 @@
 
                 const mark = document.createElement('span');
                 mark.className = `word-mark ${entry.ok ? 'ok' : `miss-${mode === 'timed' || mode === 'twentyfive' ? mode : 'classic'}`}`;
-                mark.textContent = entry.ok ? 'Correct' : this.missMarkFor(mode);
+                mark.textContent = entry.ok ? '' : this.missMarkFor(mode);
 
-                row.append(num, icon, text, mark);
+                row.append(num, icon, text);
+                if (!entry.ok) row.append(mark);
+
+                const stat = this.wordStats[String(entry.correct || '').toLowerCase()];
+                if (stat && Number.isFinite(stat.hit) && Number.isFinite(stat.miss)) {
+                    const global = document.createElement('span');
+                    global.className = `word-global ${entry.ok ? 'hit' : 'miss'}`;
+                    const pct = document.createElement('span');
+                    pct.textContent = `${entry.ok ? stat.hit : stat.miss}%`;
+                    const globalIcon = document.createElement('i');
+                    globalIcon.className = `fas ${entry.ok ? 'fa-circle-check' : 'fa-circle-xmark'}`;
+                    globalIcon.setAttribute('aria-hidden', 'true');
+                    global.append(pct, globalIcon);
+                    global.setAttribute('aria-label', entry.ok
+                        ? `Global hit rate ${stat.hit}%`
+                        : `Global miss rate ${stat.miss}%`);
+                    row.append(global);
+                }
                 return row;
+            }
+
+            async loadWordStats() {
+                try {
+                    const response = await fetch('api.php?action=word_stats', { credentials: 'same-origin' });
+                    const data = await response.json();
+                    if (response.ok && data.ok && data.stats && typeof data.stats === 'object') {
+                        this.wordStats = data.stats;
+                        this.updateCorrectWordsList();
+                    }
+                } catch (error) {
+                    console.error('Error loading word stats:', error);
+                }
             }
 
             leaderboardEntries(player) {

@@ -205,6 +205,73 @@ function scores_file(string $dataDir): string
     return $dataDir . DIRECTORY_SEPARATOR . 'scores.json';
 }
 
+function word_stats_file(string $dataDir): string
+{
+    return $dataDir . DIRECTORY_SEPARATOR . 'word-stats.json';
+}
+
+function update_word_stats(string $dataDir, array $log): void
+{
+    if ($log === []) {
+        return;
+    }
+    $path = word_stats_file($dataDir);
+    $lock = fopen($path . '.lock', 'c+');
+    if ($lock === false) {
+        return;
+    }
+    flock($lock, LOCK_EX);
+    $data = read_json_file($path, ['words' => []]);
+    $words = is_array($data['words'] ?? null) ? $data['words'] : [];
+    foreach ($log as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+        $key = mb_strtolower(trim((string) ($row['correct'] ?? '')));
+        if ($key === '') {
+            continue;
+        }
+        if (!isset($words[$key]) || !is_array($words[$key])) {
+            $words[$key] = ['correct' => 0, 'miss' => 0];
+        }
+        if (!empty($row['ok'])) {
+            $words[$key]['correct'] = (int) ($words[$key]['correct'] ?? 0) + 1;
+        } else {
+            $words[$key]['miss'] = (int) ($words[$key]['miss'] ?? 0) + 1;
+        }
+    }
+    $json = json_encode(['words' => $words], JSON_UNESCAPED_SLASHES);
+    if ($json !== false) {
+        file_put_contents($path, $json, LOCK_EX);
+    }
+    flock($lock, LOCK_UN);
+    fclose($lock);
+}
+
+function public_word_stats(string $dataDir): array
+{
+    $data = read_json_file(word_stats_file($dataDir), ['words' => []]);
+    $words = is_array($data['words'] ?? null) ? $data['words'] : [];
+    $out = [];
+    foreach ($words as $word => $row) {
+        if (!is_string($word) || !is_array($row)) {
+            continue;
+        }
+        $correct = max(0, (int) ($row['correct'] ?? 0));
+        $miss = max(0, (int) ($row['miss'] ?? 0));
+        $seen = $correct + $miss;
+        if ($seen < 1) {
+            continue;
+        }
+        $hit = (int) round(($correct * 100) / $seen);
+        $out[$word] = [
+            'hit' => $hit,
+            'miss' => 100 - $hit,
+        ];
+    }
+    return $out;
+}
+
 function prune_unshared_scores(array $results): array
 {
     $kept = [];
@@ -847,7 +914,13 @@ if ($action === 'submit_score' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         write_json_file($scoresPath, ['results' => $results]);
     }
 
-    json_out(200, ['ok' => true]);
+    update_word_stats($dataDir, $log);
+    json_out(200, ['ok' => true, 'stats' => public_word_stats($dataDir)]);
+}
+
+if ($action === 'word_stats' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+    rate_limit($rateFile, 'get', RATE_GET_LIMIT);
+    json_out(200, ['ok' => true, 'stats' => public_word_stats($dataDir)]);
 }
 
 if ($action === 'leaderboard' && $_SERVER['REQUEST_METHOD'] === 'GET') {
