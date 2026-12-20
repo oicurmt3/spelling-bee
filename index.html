@@ -93,16 +93,29 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
 
+        .mute-toggle {
+            width: auto;
+            min-width: 44px;
+            min-height: 44px;
+            height: 44px;
+            padding: 0 0.75rem;
+            border-radius: 999px;
+            gap: 0.4rem;
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
         .mute-toggle.sound-silent {
-            color: #e53e3e;
+            background: #e53e3e;
         }
 
         .mute-toggle.sound-effects {
-            color: #ed8936;
+            background: #ed8936;
         }
 
         .mute-toggle.sound-speech {
-            color: #38a169;
+            background: #38a169;
         }
 
         .controls-wrapper {
@@ -751,7 +764,8 @@
                     <i class="fas fa-sun"></i>
                 </button>
                 <button class="mute-toggle sound-effects" id="muteToggle" type="button" aria-label="Win and lose sounds">
-                    <i class="fas fa-volume-up"></i>
+                    <i class="fas fa-volume-down" aria-hidden="true"></i>
+                    <span class="mute-word">Sound</span>
                 </button>
             </div>
         </div>
@@ -861,6 +875,11 @@
                     sounds: 'Win and lose sounds',
                     speech: 'Win, lose, and spoken sentences'
                 };
+                const words = {
+                    silent: 'Mute',
+                    sounds: 'Sound',
+                    speech: 'Speak'
+                };
                 const icons = {
                     silent: 'fa-volume-mute',
                     sounds: 'fa-volume-down',
@@ -872,7 +891,7 @@
                 );
                 this.muteToggle.setAttribute('aria-label', labels[this.mode]);
                 this.muteToggle.title = labels[this.mode];
-                this.muteToggle.innerHTML = `<i class="fas ${icons[this.mode]}"></i>`;
+                this.muteToggle.innerHTML = `<i class="fas ${icons[this.mode]}" aria-hidden="true"></i><span class="mute-word">${words[this.mode]}</span>`;
             }
 
             playCorrect() {
