@@ -1752,10 +1752,7 @@
                     pct.textContent = entry.ok
                         ? `${stat.hit}% got this correct`
                         : `${stat.miss}% got this incorrect`;
-                    const globalIcon = document.createElement('i');
-                    globalIcon.className = `fas ${entry.ok ? 'fa-circle-check' : 'fa-circle-xmark'}`;
-                    globalIcon.setAttribute('aria-hidden', 'true');
-                    global.append(pct, globalIcon);
+                    global.append(pct);
                     global.setAttribute('aria-label', entry.ok
                         ? `Global hit rate ${stat.hit}%`
                         : `Global miss rate ${stat.miss}%`);
