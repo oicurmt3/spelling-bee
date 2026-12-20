@@ -535,6 +535,16 @@
             min-width: 1.6rem;
         }
 
+        .word-icon {
+            width: 1rem;
+            text-align: center;
+        }
+
+        .correct-word-item.is-correct .word-icon {
+            color: var(--correct-bg);
+        }
+
+        .correct-word-item.is-miss .word-icon,
         .correct-word-item.is-miss .miss-picked {
             color: var(--incorrect-bg);
         }
@@ -1719,6 +1729,10 @@
                 num.className = 'word-number';
                 num.textContent = `#${index + 1}`;
 
+                const icon = document.createElement('i');
+                icon.className = `fas ${entry.ok ? 'fa-check' : 'fa-xmark'} word-icon`;
+                icon.setAttribute('aria-hidden', 'true');
+
                 const text = document.createElement('span');
                 text.className = 'word-text';
                 if (entry.ok) {
@@ -1728,7 +1742,7 @@
                     text.textContent = entry.picked;
                 }
 
-                row.append(num, text);
+                row.append(num, icon, text);
 
                 const stat = this.wordStats[String(entry.correct || '').toLowerCase()];
                 if (stat && Number.isFinite(stat.hit) && Number.isFinite(stat.miss)) {
