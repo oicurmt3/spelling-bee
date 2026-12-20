@@ -657,19 +657,6 @@
             padding: 0.6rem 0;
         }
 
-        .visit-counter {
-            position: fixed;
-            bottom: 10px;
-            right: 10px;
-            background: var(--card-bg);
-            padding: 8px 12px;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            z-index: 1000;
-        }
-
         @media (max-width: 480px) {
             .title { font-size: 2rem; }
             h1.title { font-size: 1.7rem; }
@@ -717,10 +704,6 @@
     </style>
 </head>
 <body>
-    <div id="visitCounter" class="visit-counter">
-        Page loads: <span id="countDisplay">0</span>
-    </div>
-
     <div class="container">
         <div class="game-card">
             <h1 class="title">Spelling Beetle 🐞</h1>
@@ -838,10 +821,6 @@
     <script>
         function updateVisitCounter() {
             fetch('counter.php')
-                .then(response => response.text())
-                .then(count => {
-                    document.getElementById('countDisplay').textContent = count;
-                })
                 .catch(error => console.error('Error updating counter:', error));
         }
 

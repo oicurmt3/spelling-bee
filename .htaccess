@@ -2,3 +2,4 @@ RewriteEngine On
 
 # Block direct access to stored challenge data and runtime files.
 RewriteRule ^data/ - [F,L]
+RewriteRule ^counter\.txt$ - [F,L]

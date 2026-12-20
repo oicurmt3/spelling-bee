@@ -16,5 +16,4 @@ fwrite($fp, (string) $count);
 flock($fp, LOCK_UN);
 fclose($fp);
 
-header('Content-Type: text/plain');
-echo $count;
+http_response_code(204);
