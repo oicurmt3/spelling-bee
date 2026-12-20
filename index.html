@@ -22,6 +22,7 @@
             --btn-border: #e2e8f0;
             --correct-bg: #48bb78;
             --incorrect-bg: #f56565;
+            --incorrect-text: #e53e3e;
             --score-bg: #c6f6d5;
             --score-text: #2f855a;
             --highscore-bg: #bee3f8;
@@ -46,6 +47,7 @@
             --btn-border: #4a5568;
             --correct-bg: #38a169;
             --incorrect-bg: #e53e3e;
+            --incorrect-text: #e53e3e;
             --score-bg: #276749;
             --score-text: #c6f6d5;
             --highscore-bg: #2c5282;
@@ -546,7 +548,7 @@
 
         .correct-word-item.is-miss .word-icon,
         .correct-word-item.is-miss .miss-picked {
-            color: var(--incorrect-bg);
+            color: var(--incorrect-text);
         }
 
         .word-text {
@@ -567,7 +569,7 @@
         }
 
         .word-global.miss {
-            color: var(--incorrect-bg);
+            color: var(--incorrect-text);
         }
 
         .name-gate {
