@@ -181,6 +181,11 @@
             display: none;
         }
 
+        .stat-emoji i,
+        .rank-label .fa-trophy {
+            line-height: 1;
+        }
+
         .score {
             background: var(--score-bg);
             color: var(--score-text);
@@ -704,21 +709,21 @@
             <div class="stats">
                 <div class="stat score" id="score" aria-live="polite" aria-label="Score: 0">
                     <span class="stat-label">Score:</span>
-                    <span class="stat-emoji" aria-hidden="true">⭐</span>
+                    <span class="stat-emoji" aria-hidden="true"><i class="fas fa-star"></i></span>
                     <span class="stat-value">0</span>
                 </div>
                 <div class="stat high-score" id="highScore" aria-live="polite" aria-label="High: 0">
                     <span class="stat-label">High:</span>
-                    <span class="stat-emoji" aria-hidden="true">🏆</span>
+                    <span class="stat-emoji" aria-hidden="true"><i class="fas fa-trophy"></i></span>
                     <span class="stat-value">0</span>
                 </div>
                 <div class="stat progress-stat" id="progressStat" aria-live="polite" aria-label="Progress: 0 / 25" hidden>
-                    <span class="stat-emoji" aria-hidden="true">📝</span>
+                    <span class="stat-emoji" aria-hidden="true"><i class="fas fa-list-ol"></i></span>
                     <span class="stat-value">0 / 25</span>
                 </div>
                 <div class="stat timer-stat" id="timerStat" aria-live="polite" aria-label="Time: 60" hidden>
                     <span class="stat-label">Time:</span>
-                    <span class="stat-emoji" aria-hidden="true">⏱</span>
+                    <span class="stat-emoji" aria-hidden="true"><i class="fas fa-stopwatch"></i></span>
                     <span class="stat-value">60</span>
                 </div>
             </div>
@@ -1467,9 +1472,14 @@
 
                     const title = document.createElement('span');
                     title.className = 'rank-label';
-                    const trophy = player.trophy ? '🏆 ' : '';
                     const you = player.isYou ? ' (you)' : '';
-                    title.textContent = `${trophy}${player.rank}. ${player.name}${you}`;
+                    if (player.trophy) {
+                        const trophy = document.createElement('i');
+                        trophy.className = 'fas fa-trophy';
+                        trophy.setAttribute('aria-hidden', 'true');
+                        title.appendChild(trophy);
+                    }
+                    title.append(`${player.rank}. ${player.name}${you}`);
                     const meta = document.createElement('span');
                     meta.textContent = `${player.score} · ${this.modeLabelFor(player.mode)}`;
                     toggle.append(title, meta);
