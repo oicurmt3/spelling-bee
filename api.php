@@ -18,7 +18,7 @@ session_set_cookie_params([
 session_start();
 
 const CHALLENGE_TTL = 604800; // 7 days
-const MAX_WORDS = 500;
+const MAX_WORDS = 1000;
 const RATE_WINDOW = 3600;
 const RATE_SAVE_LIMIT = 30;
 const RATE_GET_LIMIT = 120;

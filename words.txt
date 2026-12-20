@@ -352,3 +352,262 @@
 **tranquillity** (The lake offered peace and ________.) – ##tranquility##
 **vaccinate** (They urged everyone to ________ their children.) – ##vacinate##
 **yoghurt** (She prefers Greek ________.) – ##yogurt##
+**accept** (The committee will ________ the revised proposal.) – ##except##
+**accidentally** (She ________ deleted the only copy of the file.) – ##accidentaly##
+**achievement** (Finishing the course was a real ________.) – ##acheivement##
+**across** (They walked ________ the park to the station.) – ##accross##
+**advertise** (The shop will ________ the sale in the local paper.) – ##advertize##
+**advertisement** (I answered an ________ for a weekend job.) – ##advertisment##
+**advice** (Her ________ saved us a lot of trouble.) – ##advise##
+**affect** (The storm may ________ flights into Sydney.) – ##effect##
+**allusion** (The speech made an ________ to an older policy.) – ##illusion##
+**although** (________ it was late, they kept working.) – ##allthough##
+**always** (She ________ checks the spelling twice.) – ##allways##
+**apparently** (________ the train has been delayed again.) – ##apparantly##
+**appearance** (His calm ________ hid how nervous he felt.) – ##appearence##
+**appreciate** (I ________ the time you spent on this.) – ##apreciate##
+**ascent** (The ________ of the mountain took four hours.) – ##assent##
+**assassination** (The museum exhibit covered the ________ of the leader.) – ##assasination##
+**assent** (The board must ________ to the new rules.) – ##ascent##
+**assessment** (The teacher returned the ________ on Friday.) – ##assesment##
+**athlete** (The ________ trained every morning before school.) – ##athelete##
+**available** (Two seats are still ________ for the concert.) – ##avaliable##
+**balance** (She lost her ________ on the wet steps.) – ##ballance##
+**basically** (The plan is ________ the same as last year.) – ##basicly##
+**before** (Please arrive ________ the doors close.) – ##befor##
+**bellwether** (The town is seen as a ________ for the wider region.) – ##bellweather##
+**bicycle** (He rode his ________ along the river path.) – ##bycicle##
+**breathe** (The doctor asked her to ________ slowly.) – ##breath##
+**brilliant** (That was a ________ idea for the fundraiser.) – ##brillant##
+**caffeine** (This tea has less ________ than coffee.) – ##caffiene##
+**career** (She began her ________ as a nurse.) – ##carrer##
+**careful** (Be ________ with the glass bowl.) – ##carefull##
+**ceiling** (A fan hung from the high ________.) – ##cieling##
+**certain** (I am ________ the keys are in my bag.) – ##certian##
+**citizen** (Every ________ can vote in the election.) – ##citicen##
+**colonel** (The ________ inspected the parade.) – ##kernel##
+**comfortable** (These shoes are ________ enough for a long walk.) – ##confortable##
+**committee** (The ________ will meet again on Tuesday.) – ##commitee##
+**communication** (Clear ________ prevented the mix-up.) – ##comunication##
+**community** (The local ________ raised money for the hall.) – ##comunity##
+**competition** (She entered the swimming ________.) – ##competion##
+**complement** (The sauce should ________ the fish, not hide it.) – ##compliment##
+**completely** (The form was not ________ filled in.) – ##completly##
+**compliment** (He paid her a ________ on the report.) – ##complement##
+**conclusion** (The report ends with a short ________.) – ##conclution##
+**consequence** (Missing the deadline had a serious ________.) – ##consequense##
+**convenience** (The shop is popular because of its ________.) – ##convienience##
+**convenient** (The earlier train is more ________ for us.) – ##convinient##
+**copyright** (The author still holds the ________.) – ##copywrite##
+**correspondence** (Please keep a copy of all ________.) – ##correspondance##
+**council** (The local ________ approved the new park.) – ##counsel##
+**counsel** (She sought legal ________ before signing.) – ##council##
+**country** (They drove across the ________ in a week.) – ##contry##
+**course** (He enrolled in a first-aid ________.) – ##cours##
+**criticise** (It is easy to ________ a plan after it fails.) – ##criticize##
+**curiosity** (Her ________ led her to open the old box.) – ##curiousity##
+**customer** (The ________ asked for a receipt.) – ##costumer##
+**daiquiri** (He ordered a strawberry ________.) – ##daquiri##
+**decide** (You need to ________ before Friday.) – ##descide##
+**dependant** (She claimed her child as a ________.) – ##dependent##
+**dependent** (The picnic is ________ on the weather.) – ##dependant##
+**deposit** (They paid a ________ to hold the booking.) – ##deposite##
+**describe** (Can you ________ what happened next?) – ##discribe##
+**develop** (The photos will ________ by tomorrow.) – ##devellope##
+**development** (The city approved the new housing ________.) – ##developement##
+**diarrhoea** (The child stayed home with ________.) – ##diarrhea##
+**different** (The two answers are ________.) – ##diferent##
+**disappear** (The mist will ________ by noon.) – ##dissapear##
+**disappointed** (She was ________ to miss the final.) – ##dissapointed##
+**discipline** (Learning an instrument takes ________.) – ##disipline##
+**discreet** (Please be ________ about the surprise party.) – ##discrete##
+**discrete** (The course is split into ________ modules.) – ##discreet##
+**disinterested** (We need a ________ referee for the dispute.) – ##uninterested##
+**dived** (She ________ into the pool to fetch the ring.) – ##dove##
+**drank** (They ________ the cordial before lunch.) – ##drunk##
+**drunk** (He had ________ all the water in the bottle.) – ##drank##
+**easily** (The lid came off ________.) – ##easyly##
+**education** (A good ________ opens more doors.) – ##educaton##
+**effect** (The new rule had an immediate ________.) – ##affect##
+**eight** (The meeting starts at ________.) – ##eigth##
+**either** (You may take ________ path to the beach.) – ##eather##
+**elicit** (The survey was designed to ________ honest answers.) – ##illicit##
+**embarrassing** (Forgetting her name was ________.) – ##embarassing##
+**embarrassment** (He hid his ________ with a laugh.) – ##embarassment##
+**employment** (She found ________ at the hospital.) – ##employement##
+**environment** (Plastic waste harms the ________.) – ##enviroment##
+**equipped** (The kitchen is fully ________ for catering.) – ##equipt##
+**especially** (The garden looks lovely, ________ in spring.) – ##expecially##
+**essential** (Water is ________ on a long hike.) – ##esential##
+**excellent** (The choir gave an ________ performance.) – ##excelent##
+**except** (The library is open every day ________ Monday.) – ##accept##
+**excitement** (The children could not hide their ________.) – ##excitment##
+**exercise** (A short ________ will warm you up.) – ##excercise##
+**expect** (We ________ the parcel on Thursday.) – ##expcet##
+**experiment** (The class repeated the science ________.) – ##experement##
+**explanation** (Her ________ made the rule clear.) – ##explaination##
+**failure** (The first attempt was a ________.) – ##failur##
+**familiar** (The street looked ________ to him.) – ##familar##
+**fascinate** (Old maps still ________ her.) – ##facinate##
+**February** (The carnival is held in ________.) – ##Febuary##
+**finally** (We ________ found the missing folder.) – ##finaly##
+**foreword** (The author wrote a short ________.) – ##forward##
+**forward** (Please look ________ to the next slide.) – ##foreword##
+**fundamental** (Trust is ________ to the partnership.) – ##fundemental##
+**further** (We need ________ information before we decide.) – ##futher##
+**generally** (The shop is ________ busy on Saturdays.) – ##generaly##
+**government** (The ________ announced the new funding.) – ##goverment##
+**grammar** (The lesson covered ________ and punctuation.) – ##grammer##
+**great** (They had a ________ time at the beach.) – ##grate##
+**guard** (A ________ stood at the gallery door.) – ##gaurd##
+**happened** (Nobody knew what had ________.) – ##happend##
+**happiness** (The news brought her great ________.) – ##hapiness##
+**harassment** (The policy covers workplace ________.) – ##harrassment##
+**honorary** (She received an ________ degree.) – ##honourary##
+**hypocrisy** (Voters punished the minister for ________.) – ##hypocracy##
+**hypocrite** (He felt like a ________ after breaking the rule.) – ##hypocrit##
+**identity** (The form asks you to prove your ________.) – ##identidy##
+**illicit** (The police seized the ________ goods.) – ##elicit##
+**illusion** (The mirror created an ________ of space.) – ##allusion##
+**imaginary** (The child invented an ________ friend.) – ##imaginairy##
+**imitation** (The bag was a cheap ________ of the original.) – ##immitation##
+**immanent** (The search for meaning is ________ in the story.) – ##imminent##
+**imminent** (The forecast said rain was ________.) – ##immanent##
+**incidentally** (________, the shop closes early today.) – ##incidently##
+**information** (The desk can give you more ________.) – ##informtion##
+**interesting** (She told an ________ story about the town.) – ##intresting##
+**interfere** (Please do not ________ with the equipment.) – ##interfear##
+**interpretation** (Each actor offered a different ________.) – ##interpretaton##
+**interrupt** (Please do not ________ the speaker.) – ##interupt##
+**interruption** (The power cut was a brief ________.) – ##interuption##
+**invitation** (She accepted the wedding ________.) – ##invatation##
+**irrelevant** (That detail is ________ to the question.) – ##irrevelant##
+**irresistible** (The smell of fresh bread was ________.) – ##irresistable##
+**irritable** (Lack of sleep made him ________.) – ##irritible##
+**island** (They spent a week on the ________.) – ##iland##
+**jealous** (He felt ________ of his sister's success.) – ##jelous##
+**knowledgeable** (The guide was ________ about local history.) – ##knowledgable##
+**laboratory** (The samples went to the ________.) – ##labratory##
+**language** (She is learning a second ________.) – ##langauge##
+**length** (Measure the ________ of the table.) – ##lenght##
+**lesson** (The first ________ starts at nine.) – ##leson##
+**loneliness** (The long trip increased his ________.) – ##lonelyness##
+**loose** (One of the screws was ________.) – ##lose##
+**lying** (The dog was ________ in the shade.) – ##lieing##
+**management** (Good ________ kept the project on time.) – ##managment##
+**marriage** (They celebrated ten years of ________.) – ##marrage##
+**mathematics** (She tutors students in ________.) – ##mathmatics##
+**medicine** (Take the ________ after food.) – ##medecine##
+**minute** (The break lasts one ________.) – ##minite##
+**mischievous** (The ________ puppy hid the socks.) – ##mischievious##
+**mortgage** (They applied for a home ________.) – ##morgage##
+**museum** (The ________ opens at ten.) – ##musuem##
+**mysterious** (A ________ parcel arrived at the office.) – ##mysterous##
+**naturally** (She ________ speaks quietly.) – ##naturaly##
+**neither** (________ answer is correct.) – ##niether##
+**nowadays** (________ most tickets are booked online.) – ##nowdays##
+**occur** (Errors can ________ if you rush.) – ##occure##
+**often** (They ________ walk along the river.) – ##offen##
+**operate** (Only trained staff may ________ the lift.) – ##opperate##
+**opinion** (In my ________, the second draft is clearer.) – ##oppinion##
+**optimism** (Her ________ helped the team keep going.) – ##optomism##
+**paid** (I have already ________ the invoice.) – ##payed##
+**particularly** (The path is steep, ________ after rain.) – ##particulary##
+**passed** (She ________ the exam on her second try.) – ##past##
+**past** (In the ________, the shop closed at five.) – ##passed##
+**peculiar** (There was a ________ smell in the hall.) – ##peculier##
+**pedagogue** (The strict ________ insisted on neat writing.) – ##pedagoge##
+**perform** (The band will ________ at the festival.) – ##preform##
+**permanent** (She was offered a ________ position.) – ##permanant##
+**persevere** (You need to ________ when the work gets hard.) – ##persever##
+**personally** (I will ________ check the final list.) – ##personaly##
+**persuade** (They tried to ________ him to stay.) – ##persaude##
+**Philippines** (She spent a month in the ________.) – ##Phillipines##
+**picture** (Hang the ________ above the desk.) – ##pictur##
+**piece** (Would you like a ________ of cake?) – ##peice##
+**planning** (Careful ________ saved them a day.) – ##planing##
+**pleasant** (It was a ________ evening by the water.) – ##plesant##
+**pneumonia** (He was treated in hospital for ________.) – ##pnuemonia##
+**political** (The debate stayed away from ________ topics.) – ##politcal##
+**politician** (The ________ answered questions after the speech.) – ##politican##
+**possess** (You must ________ a valid ticket.) – ##posses##
+**possible** (Is it ________ to change the booking?) – ##posible##
+**practical** (She gave a ________ demonstration.) – ##practicel##
+**practice** (Daily ________ improved her playing.) – ##practise##
+**practise** (You should ________ the speech tonight.) – ##practice##
+**prefer** (I ________ tea to coffee.) – ##preffer##
+**prejudice** (The campaign challenged unfair ________.) – ##predudice##
+**prepare** (Please ________ the room for the meeting.) – ##perpare##
+**principal** (The ________ welcomed the new students.) – ##principle##
+**probably** (The bus will ________ be late.) – ##probaly##
+**proceed** (You may ________ to the next question.) – ##precede##
+**professional** (She gave a ________ presentation.) – ##proffesional##
+**program** (The new training ________ starts in March.) – ##programme##
+**promise** (He made a ________ to call that evening.) – ##promiss##
+**proof** (They asked for ________ of purchase.) – ##proove##
+**prophecy** (The old ________ turned out to be wrong.) – ##prophesy##
+**prophesy** (She would not ________ the result.) – ##prophecy##
+**psychology** (He is studying ________ at university.) – ##psycology##
+**quantity** (Check the ________ before you pay.) – ##quanity##
+**quarantine** (The animals stayed in ________ for a week.) – ##quarentine##
+**quarter** (A ________ of the class chose art.) – ##quater##
+**quiet** (The library is usually ________.) – ##quit##
+**quit** (She decided to ________ the course.) – ##quiet##
+**quite** (The test was ________ difficult.) – ##quiet##
+**readable** (The new font is more ________.) – ##readible##
+**realise** (I did not ________ the shop was closed.) – ##realize##
+**really** (I ________ enjoyed the concert.) – ##realy##
+**recognise** (I did not ________ her at first.) – ##recognize##
+**regardless** (They continued ________ of the rain.) – ##irregardless##
+**repetition** (Spelling improves with ________.) – ##repitition##
+**research** (The ________ took two years to finish.) – ##reasearch##
+**resistance** (The new plan met some ________.) – ##resistence##
+**responsibility** (Locking up is your ________ tonight.) – ##responsability##
+**responsible** (She is ________ for the weekly roster.) – ##responsable##
+**ridiculous** (The excuse sounded ________.) – ##rediculous##
+**sacrifice** (They made a ________ to finish on time.) – ##sacrafice##
+**safety** (________ comes before speed.) – ##safty##
+**scissors** (The ________ are in the top drawer.) – ##sissors##
+**secretary** (The ________ booked the meeting room.) – ##secratary##
+**seize** (The police will ________ the goods.) – ##sieze##
+**sense** (That decision makes ________.) – ##sence##
+**shining** (The ________ sun dried the path.) – ##shineing##
+**significant** (There was a ________ improvement.) – ##significent##
+**sincerely** (I ________ hope the plan works.) – ##sincerly##
+**skilful** (She is a ________ carpenter.) – ##skillful##
+**soldier** (The ________ returned home in June.) – ##solider##
+**speech** (He practised the ________ twice.) – ##speach##
+**stationary** (The car was ________ when it was hit.) – ##stationery##
+**stationery** (Buy paper from the ________ cupboard.) – ##stationary##
+**stopping** (The bus is ________ outside the school.) – ##stoping##
+**strength** (Recovery will take time and ________.) – ##strenght##
+**studying** (She is ________ for the exam.) – ##studieing##
+**subtle** (There is a ________ difference in meaning.) – ##suttle##
+**succeed** (Hard work helped her ________.) – ##succede##
+**surely** (________ you can stay for dinner.) – ##sureley##
+**technology** (New ________ changed the way they work.) – ##technolgy##
+**temperature** (The ________ dropped overnight.) – ##temprature##
+**temporary** (This is only a ________ fix.) – ##temperary##
+**tendency** (He has a ________ to rush.) – ##tendancy##
+**than** (This route is shorter ________ the other.) – ##then##
+**therefore** (The road was closed; ________ we walked.) – ##therefor##
+**thorough** (They made a ________ search of the room.) – ##thourough##
+**thoughtful** (It was ________ of you to call.) – ##thoughtfull##
+**through** (They walked ________ the park.) – ##thru##
+**tomatoes** (She sliced the ________ for the salad.) – ##tomatos##
+**tragedy** (The play ends in ________.) – ##tradgedy##
+**underrate** (Do not ________ how long this will take.) – ##underate##
+**unfortunately** (________, the tickets had sold out.) – ##unfortunatly##
+**uninterested** (He was ________ in the football scores.) – ##disinterested##
+**university** (She starts ________ next year.) – ##univercity##
+**unusual** (It is ________ to see snow here.) – ##unsual##
+**upholstery** (The ________ on the chair was torn.) – ##upholstry##
+**usable** (The old laptop is still ________.) – ##usible##
+**using** (She is ________ the spare room as an office.) – ##useing##
+**village** (They stayed in a small ________.) – ##vilage##
+**vocabulary** (Reading widens your ________.) – ##vocabulery##
+**weather** (The ________ stayed fine all weekend.) – ##whether##
+**welcome** (They gave the visitors a warm ________.) – ##wellcome##
+**welfare** (The charity supports animal ________.) – ##welfair##
+**whether** (I do not know ________ to wait or leave.) – ##weather##
+**wilful** (The damage was not ________.) – ##willful##
