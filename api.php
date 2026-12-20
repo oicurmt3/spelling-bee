@@ -222,11 +222,6 @@ function normalize_name(string $name): ?string
     return $name;
 }
 
-function name_key(string $name): string
-{
-    return mb_strtolower($name);
-}
-
 function cookie_path(): string
 {
     $dir = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/')));
@@ -496,10 +491,6 @@ if ($action === 'register_player' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $path = players_file($dataDir);
     $store = read_json_file($path, ['players' => [], 'names' => []]);
-    $key = name_key($name);
-    if (!empty($store['names'][$key])) {
-        json_out(409, ['ok' => false, 'error' => 'taken']);
-    }
 
     $id = bin2hex(random_bytes(16));
     $token = bin2hex(random_bytes(32));
@@ -513,7 +504,6 @@ if ($action === 'register_player' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'createdAt' => time(),
         'hasPlayed' => false,
     ];
-    $store['names'][$key] = $id;
     write_json_file($path, $store);
     set_player_cookie($id . '.' . $token, $secure);
 

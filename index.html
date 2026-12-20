@@ -557,12 +557,12 @@
             <h1 class="title">Spelling Beetle</h1>
             <p class="player-bar" id="playerBar" hidden></p>
 
-            <div class="name-gate" id="nameGate">
+            <form class="name-gate" id="nameGate" action="#" method="post">
                 <label for="playerName">Enter your name to play</label>
                 <div class="name-error" id="nameError" aria-live="polite"></div>
-                <input id="playerName" name="playerName" maxlength="20" autocomplete="nickname" placeholder="Your name">
-                <button type="button" class="btn-name" id="saveNameBtn">Start playing</button>
-            </div>
+                <input id="playerName" name="playerName" maxlength="20" autocomplete="nickname" enterkeyhint="go" placeholder="Your name">
+                <button type="submit" class="btn-name" id="saveNameBtn">Start playing</button>
+            </form>
 
             <div class="play-area hidden" id="playArea">
             <p class="subtitle" id="modeSubtitle">Choose the correct spelling (British English)</p>
@@ -784,6 +784,7 @@
                 this.challengeBanner = document.getElementById('challengeBanner');
                 this.wordButtons = document.getElementById('wordButtons');
                 this.nameGate = document.getElementById('nameGate');
+                this.nameForm = this.nameGate;
                 this.nameInput = document.getElementById('playerName');
                 this.nameError = document.getElementById('nameError');
                 this.saveNameBtn = document.getElementById('saveNameBtn');
@@ -801,15 +802,28 @@
                 this.shareBtn.addEventListener('click', () => this.shareGame());
                 this.shareChallengeBtn.addEventListener('click', () => this.shareChallenge());
                 this.speakBtn.addEventListener('click', () => this.speakContext());
-                this.saveNameBtn.addEventListener('click', () => this.registerName());
+                this.nameForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.registerName();
+                });
                 this.nameInput.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') this.registerName();
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        this.registerName();
+                    }
                 });
                 this.modeButtons.forEach(button => {
                     button.addEventListener('click', () => this.setMode(button.dataset.mode));
                 });
 
                 document.addEventListener('keydown', (e) => {
+                    if (this.nameGate.classList.contains('visible')) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            this.registerName();
+                        }
+                        return;
+                    }
                     if (this.gameState !== 'playing') {
                         if (e.key === 'Enter' && this.playAgainBtn.style.display === 'block') {
                             this.resetGame();
@@ -1048,9 +1062,11 @@
                     console.error('Error checking player:', error);
                 }
                 this.nameGate.classList.add('visible');
+                this.nameInput.focus();
             }
 
             async registerName() {
+                if (this.saveNameBtn.disabled) return;
                 const name = this.nameInput.value.trim();
                 this.nameError.classList.remove('visible');
                 this.saveNameBtn.disabled = true;
@@ -1063,10 +1079,6 @@
                         body: JSON.stringify({ csrf, name })
                     });
                     const data = await response.json();
-                    if (response.status === 409) {
-                        this.showNameError('That name is already taken.');
-                        return;
-                    }
                     if (!response.ok || !data.ok) {
                         this.showNameError('Please enter a name using letters, numbers, spaces, or hyphens.');
                         return;
