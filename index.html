@@ -93,6 +93,18 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
 
+        .mute-toggle.sound-silent {
+            color: #e53e3e;
+        }
+
+        .mute-toggle.sound-effects {
+            color: #ed8936;
+        }
+
+        .mute-toggle.sound-speech {
+            color: #38a169;
+        }
+
         .controls-wrapper {
             display: flex;
             gap: 0.5rem;
@@ -738,7 +750,7 @@
                 <button class="theme-toggle" id="themeToggle">
                     <i class="fas fa-sun"></i>
                 </button>
-                <button class="mute-toggle" id="muteToggle">
+                <button class="mute-toggle sound-effects" id="muteToggle" type="button" aria-label="Win and lose sounds">
                     <i class="fas fa-volume-up"></i>
                 </button>
             </div>
@@ -811,31 +823,64 @@
         ];
 
         class SoundEffect {
-            constructor() {
+            constructor(onModeChange) {
                 this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                this.isMuted = localStorage.getItem('isMuted') === 'true';
+                this.onModeChange = onModeChange;
+                this.modes = ['silent', 'sounds', 'speech'];
+                this.mode = this.readMode();
                 this.muteToggle = document.getElementById('muteToggle');
                 this.updateMuteButton();
-                
+
                 this.muteToggle.addEventListener('click', () => {
-                    this.isMuted = !this.isMuted;
-                    localStorage.setItem('isMuted', this.isMuted);
+                    const next = (this.modes.indexOf(this.mode) + 1) % this.modes.length;
+                    this.mode = this.modes[next];
+                    localStorage.setItem('soundMode', this.mode);
+                    localStorage.setItem('isMuted', this.mode === 'silent' ? 'true' : 'false');
                     this.updateMuteButton();
+                    if (this.onModeChange) this.onModeChange(this.mode);
                 });
             }
 
+            readMode() {
+                const stored = localStorage.getItem('soundMode');
+                if (this.modes.includes(stored)) return stored;
+                return localStorage.getItem('isMuted') === 'true' ? 'silent' : 'sounds';
+            }
+
+            allowsEffects() {
+                return this.mode !== 'silent';
+            }
+
+            allowsAutoSpeech() {
+                return this.mode === 'speech';
+            }
+
             updateMuteButton() {
-                this.muteToggle.innerHTML = this.isMuted ? 
-                    '<i class="fas fa-volume-mute"></i>' : 
-                    '<i class="fas fa-volume-up"></i>';
+                const labels = {
+                    silent: 'No sounds',
+                    sounds: 'Win and lose sounds',
+                    speech: 'Win, lose, and spoken sentences'
+                };
+                const icons = {
+                    silent: 'fa-volume-mute',
+                    sounds: 'fa-volume-down',
+                    speech: 'fa-volume-up'
+                };
+                this.muteToggle.classList.remove('sound-silent', 'sound-effects', 'sound-speech');
+                this.muteToggle.classList.add(
+                    this.mode === 'silent' ? 'sound-silent' : this.mode === 'speech' ? 'sound-speech' : 'sound-effects'
+                );
+                this.muteToggle.setAttribute('aria-label', labels[this.mode]);
+                this.muteToggle.title = labels[this.mode];
+                this.muteToggle.innerHTML = `<i class="fas ${icons[this.mode]}"></i>`;
             }
 
             playCorrect() {
-                if (!this.isMuted) this.play(600, 800, 0.2);
+                if (this.allowsEffects()) this.play(600, 800, 0.2);
             }
 
             playIncorrect() {
-                if (!this.isMuted) this.play(400, 200, 0.2);
+                if (this.allowsEffects()) this.play(400, 200, 0.2);
             }
 
             play(startFreq, endFreq, duration) {
@@ -883,7 +928,7 @@
                 this.penaltyMs = 0;
                 this.timerId = null;
                 this.advanceTimerId = null;
-                this.soundEffect = new SoundEffect();
+                this.soundEffect = new SoundEffect(() => this.onSoundModeChange());
                 this.themeManager = new ThemeManager();
 
                 this.initializeElements();
@@ -1552,6 +1597,19 @@
                     window.speechSynthesis
                 );
                 this.speakBtn.disabled = !canSpeak;
+                if (canSpeak && this.soundEffect && this.soundEffect.allowsAutoSpeech()) {
+                    this.speakContext();
+                }
+            }
+
+            onSoundModeChange() {
+                if (this.soundEffect.allowsAutoSpeech()) {
+                    this.speakContext();
+                    return;
+                }
+                if (window.speechSynthesis) {
+                    window.speechSynthesis.cancel();
+                }
             }
 
             spokenContext() {
