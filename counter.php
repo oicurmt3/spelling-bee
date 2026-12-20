@@ -1,16 +1,20 @@
 <?php
 $counter_file = "counter.txt";
 
-// Read current count
-$count = (int)file_get_contents($counter_file);
+$fp = fopen($counter_file, 'c+');
+if ($fp === false) {
+    http_response_code(500);
+    exit;
+}
 
-// Increment count
+flock($fp, LOCK_EX);
+$count = (int) stream_get_contents($fp);
 $count++;
+ftruncate($fp, 0);
+rewind($fp);
+fwrite($fp, (string) $count);
+flock($fp, LOCK_UN);
+fclose($fp);
 
-// Save new count
-file_put_contents($counter_file, $count);
-
-// Return count as plain text
 header('Content-Type: text/plain');
 echo $count;
-?>

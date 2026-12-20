@@ -1,0 +1,8 @@
+config*.php
+*.sql
+*.log
+error_log
+data/*
+!data/.htaccess
+.DS_Store
+Thumbs.db

@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html data-theme="light">
-<head>
-    <meta charset="UTF-8">
+<head><meta charset="utf-8">
+    
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Spelling Beetle - choose the correct word</title>
+    <meta property="og:title" content="Spelling Beetle">
+    <meta property="og:description" content="Choose the correct spelling (British English). How far can you get without a mistake?">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         :root[data-theme="light"] {
-            --bg-gradient-1: #84fab0;
-            --bg-gradient-2: #8fd3f4;
+            --bg-gradient-1: #e8eaed;
+            --bg-gradient-2: #f0f2f5;
             --card-bg: rgba(255, 255, 255, 0.95);
             --text-primary: #2d3748;
             --text-secondary: #4a5568;
@@ -20,6 +24,10 @@
             --score-text: #2f855a;
             --highscore-bg: #bee3f8;
             --highscore-text: #2c5282;
+            --feedback-bg: #fff5f5;
+            --feedback-text: #c53030;
+            --win-bg: #ebf8ff;
+            --win-text: #2b6cb0;
             --toggle-bg: #1a202c;
             --toggle-color: #f7fafc;
         }
@@ -38,6 +46,10 @@
             --score-text: #c6f6d5;
             --highscore-bg: #2c5282;
             --highscore-text: #bee3f8;
+            --feedback-bg: #742a2a;
+            --feedback-text: #fed7d7;
+            --win-bg: #2c5282;
+            --win-text: #bee3f8;
             --toggle-bg: #ccc;
             --toggle-color: #1a202c;
         }
@@ -112,17 +124,18 @@
 
         .stats {
             display: flex;
+            flex-wrap: wrap;
             justify-content: center;
-            gap: 1rem;
+            gap: 0.6rem;
             margin-bottom: 1rem;
         }
 
         .stat {
-            font-size: 1.2rem;
+            font-size: 1rem;
             font-weight: 600;
             padding: 0.4rem 0.8rem;
             border-radius: 8px;
-            min-width: 120px;
+            min-width: 100px;
             text-align: center;
         }
 
@@ -134,6 +147,81 @@
         .high-score {
             background: var(--highscore-bg);
             color: var(--highscore-text);
+        }
+
+        .mode-picker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .mode-btn {
+            flex: 1 1 30%;
+            min-height: 44px;
+            padding: 0.55rem 0.6rem;
+            border: 2px solid var(--btn-border);
+            border-radius: 10px;
+            background: var(--context-bg);
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .mode-btn.active {
+            border-color: #4299e1;
+            background: var(--highscore-bg);
+            color: var(--highscore-text);
+        }
+
+        .mode-btn:disabled {
+            cursor: default;
+            opacity: 0.75;
+        }
+
+        .progress-stat,
+        .timer-stat {
+            background: var(--context-bg);
+            color: var(--text-secondary);
+        }
+
+        .timer-stat.urgent {
+            background: var(--feedback-bg);
+            color: var(--feedback-text);
+        }
+
+        .game-feedback {
+            display: none;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0.8rem 0 0;
+            padding: 0.8rem;
+            border-radius: 12px;
+            background: var(--feedback-bg);
+            color: var(--feedback-text);
+        }
+
+        .game-feedback.visible {
+            display: block;
+        }
+
+        .win-message {
+            display: none;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0.8rem 0 0;
+            padding: 1rem;
+            border-radius: 12px;
+            background: var(--win-bg);
+            color: var(--win-text);
+            line-height: 1.5;
+        }
+
+        .win-message.visible {
+            display: block;
         }
 
         .context-sentence {
@@ -166,9 +254,14 @@
             color: var(--text-primary);
         }
 
-        .word-btn:hover {
+        .word-btn:hover:not(:disabled) {
             transform: translateY(-2px);
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:focus-visible {
+            outline: 3px solid #4299e1;
+            outline-offset: 2px;
         }
 
         .word-btn.correct {
@@ -183,7 +276,32 @@
             border-color: var(--incorrect-bg);
         }
 
-        .btn-share {
+        .challenge-banner {
+            display: none;
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin: 0 0 0.8rem;
+            padding: 0.7rem 0.8rem;
+            border-radius: 12px;
+            background: var(--highscore-bg);
+            color: var(--highscore-text);
+            line-height: 1.4;
+        }
+
+        .challenge-banner.visible {
+            display: block;
+        }
+
+        .share-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-top: 1rem;
+        }
+
+        .btn-share,
+        .btn-share-challenge {
             width: 100%;
             display: flex;
             align-items: center;
@@ -196,9 +314,16 @@
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
-            background: linear-gradient(to right, #667eea, #764ba2);
             color: white;
-            margin-top: 1rem;
+            min-height: 44px;
+        }
+
+        .btn-share {
+            background: linear-gradient(to right, #667eea, #764ba2);
+        }
+
+        .btn-share-challenge {
+            background: linear-gradient(to right, #0d9488, #0f766e);
         }
 
         .btn-play-again {
@@ -242,6 +367,123 @@
             font-weight: 600;
         }
 
+        .player-bar {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+
+        .name-gate {
+            display: none;
+            margin: 0.5rem 0 1rem;
+        }
+
+        .name-gate.visible {
+            display: block;
+        }
+
+        .name-gate label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+        }
+
+        .name-gate input {
+            width: 100%;
+            min-height: 44px;
+            padding: 0.7rem 0.8rem;
+            border: 2px solid var(--btn-border);
+            border-radius: 10px;
+            font-size: 1rem;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            margin-bottom: 0.6rem;
+        }
+
+        .btn-name {
+            width: 100%;
+            min-height: 44px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(to right, #4299e1, #2b6cb0);
+            color: white;
+        }
+
+        .name-error {
+            display: none;
+            color: var(--feedback-text);
+            background: var(--feedback-bg);
+            padding: 0.6rem 0.8rem;
+            border-radius: 10px;
+            margin-bottom: 0.6rem;
+            font-weight: 600;
+        }
+
+        .name-error.visible {
+            display: block;
+        }
+
+        .play-area.hidden,
+        .results-card.hidden {
+            display: none;
+        }
+
+        .results-card {
+            display: none;
+        }
+
+        .results-card.visible {
+            display: block;
+        }
+
+        .accordion-item {
+            border: 1px solid var(--btn-border);
+            border-radius: 10px;
+            margin-top: 0.6rem;
+            overflow: hidden;
+        }
+
+        .rank-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .accordion-toggle {
+            width: 100%;
+            min-height: 44px;
+            border: none;
+            background: var(--context-bg);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.7rem 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .accordion-panel {
+            display: none;
+            padding: 0.6rem 0.8rem 0.8rem;
+        }
+
+        .accordion-item.open .accordion-panel {
+            display: block;
+        }
+
+        .empty-results {
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 0.6rem 0;
+        }
+
         .visit-counter {
             position: fixed;
             bottom: 10px;
@@ -269,34 +511,65 @@
 </head>
 <body>
     <div id="visitCounter" class="visit-counter">
-        Visits: <span id="countDisplay">0</span>
+        Page loads: <span id="countDisplay">0</span>
     </div>
 
     <div class="container">
         <div class="game-card">
             <h1 class="title">Spelling Beetle</h1>
-            <p class="subtitle">Choose the correct word</p>
+            <p class="player-bar" id="playerBar" hidden></p>
 
-            <div class="stats">
-                <div class="stat score" id="score">Score: 0</div>
-                <div class="stat high-score" id="highScore">High: 0</div>
+            <div class="name-gate" id="nameGate">
+                <label for="playerName">Enter your name to play</label>
+                <div class="name-error" id="nameError" aria-live="polite"></div>
+                <input id="playerName" name="playerName" maxlength="20" autocomplete="nickname" placeholder="Your name">
+                <button type="button" class="btn-name" id="saveNameBtn">Start playing</button>
             </div>
 
-            <div id="contextSentence" class="context-sentence">Loading...</div>
+            <div class="play-area hidden" id="playArea">
+            <p class="subtitle" id="modeSubtitle">Choose the correct spelling (British English)</p>
+
+            <div class="mode-picker" id="modePicker" role="group" aria-label="Game mode">
+                <button type="button" class="mode-btn active" data-mode="classic">Until miss</button>
+                <button type="button" class="mode-btn" data-mode="twentyfive">25 words</button>
+                <button type="button" class="mode-btn" data-mode="timed">1 minute</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat score" id="score" aria-live="polite">Score: 0</div>
+                <div class="stat high-score" id="highScore" aria-live="polite">High: 0</div>
+                <div class="stat progress-stat" id="progressStat" aria-live="polite" hidden>0 / 25</div>
+                <div class="stat timer-stat" id="timerStat" aria-live="polite" hidden>Time: 60</div>
+            </div>
+
+            <div id="challengeBanner" class="challenge-banner" aria-live="polite"></div>
+
+            <div id="contextSentence" class="context-sentence" aria-live="polite">Loading...</div>
 
             <div class="word-buttons" id="wordButtons">
                 <button class="word-btn" id="wordBtn1">Loading...</button>
                 <button class="word-btn" id="wordBtn2">Loading...</button>
             </div>
 
-            <button id="shareBtn" class="btn-share">
-                <i class="fas fa-share-alt"></i>
-                Share Score
-            </button>
+            <div class="share-buttons">
+                <button id="shareBtn" class="btn-share">
+                    <i class="fas fa-share-alt"></i>
+                    Share Score
+                </button>
+                <button id="shareChallengeBtn" class="btn-share-challenge">
+                    <i class="fas fa-flag-checkered"></i>
+                    Share Challenge
+                </button>
+            </div>
+
+            <div id="gameFeedback" class="game-feedback" aria-live="polite"></div>
+            <div id="winMessage" class="win-message" aria-live="polite"></div>
 
             <button id="playAgain" class="btn-play-again" style="display: none;">
                 Play Again
             </button>
+
+            </div>
 
             <div class="controls-wrapper">
                 <button class="theme-toggle" id="themeToggle">
@@ -308,9 +581,14 @@
             </div>
         </div>
 
-        <div class="game-card">
+        <div class="game-card play-area hidden" id="ownWordsCard">
             <h2 class="title" style="font-size: 1.0rem;">Correct Words</h2>
             <div id="correctWordsList" class="correct-words-list"></div>
+        </div>
+
+        <div class="game-card results-card" id="resultsCard">
+            <h2 class="title" style="font-size: 1.0rem;">Players</h2>
+            <div id="resultsAccordion"></div>
         </div>
     </div>
 
@@ -410,16 +688,34 @@
         class SpellingGame {
             constructor() {
                 this.words = [];
+                this.deck = [];
+                this.runDeck = [];
+                this.deckIndex = 0;
                 this.currentScore = 0;
-                this.highScore = parseInt(localStorage.getItem('highScore')) || 0;
+                this.answersGiven = 0;
+                this.mode = this.readStoredMode();
+                this.highScore = this.readHighScore(this.mode);
                 this.correctWordsFound = [];
                 this.currentWord = null;
+                this.gameState = 'playing';
+                this.challengeDeck = null;
+                this.challengeTarget = null;
+                this.challengeId = null;
+                this.challengeMode = null;
+                this.csrfToken = '';
+                this.playerName = '';
+                this.attemptId = '';
+                this.attemptPromise = null;
+                this.timeLeftMs = 60000;
+                this.penaltyMs = 0;
+                this.timerId = null;
+                this.advanceTimerId = null;
                 this.soundEffect = new SoundEffect();
                 this.themeManager = new ThemeManager();
 
                 this.initializeElements();
                 this.initializeEventListeners();
-                this.loadWords();
+                this.boot();
             }
 
             initializeElements() {
@@ -427,10 +723,28 @@
                 this.wordBtn2 = document.getElementById('wordBtn2');
                 this.scoreDisplay = document.getElementById('score');
                 this.highScoreDisplay = document.getElementById('highScore');
+                this.progressDisplay = document.getElementById('progressStat');
+                this.timerDisplay = document.getElementById('timerStat');
+                this.modeSubtitle = document.getElementById('modeSubtitle');
+                this.modeButtons = Array.from(document.querySelectorAll('.mode-btn'));
                 this.correctWordsList = document.getElementById('correctWordsList');
                 this.contextDisplay = document.getElementById('contextSentence');
+                this.gameFeedback = document.getElementById('gameFeedback');
+                this.winMessage = document.getElementById('winMessage');
                 this.playAgainBtn = document.getElementById('playAgain');
                 this.shareBtn = document.getElementById('shareBtn');
+                this.shareChallengeBtn = document.getElementById('shareChallengeBtn');
+                this.challengeBanner = document.getElementById('challengeBanner');
+                this.wordButtons = document.getElementById('wordButtons');
+                this.nameGate = document.getElementById('nameGate');
+                this.nameInput = document.getElementById('playerName');
+                this.nameError = document.getElementById('nameError');
+                this.saveNameBtn = document.getElementById('saveNameBtn');
+                this.playerBar = document.getElementById('playerBar');
+                this.playArea = document.getElementById('playArea');
+                this.ownWordsCard = document.getElementById('ownWordsCard');
+                this.resultsCard = document.getElementById('resultsCard');
+                this.resultsAccordion = document.getElementById('resultsAccordion');
             }
 
             initializeEventListeners() {
@@ -438,14 +752,107 @@
                 this.wordBtn2.addEventListener('click', () => this.handleWordSelection(1));
                 this.playAgainBtn.addEventListener('click', () => this.resetGame());
                 this.shareBtn.addEventListener('click', () => this.shareGame());
-                
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'ArrowLeft') this.handleWordSelection(0);
-                    if (e.key === 'ArrowRight') this.handleWordSelection(1);
-                    if (e.key === 'Enter' && this.playAgainBtn.style.display === 'block') {
-                        this.resetGame();
-                    }
+                this.shareChallengeBtn.addEventListener('click', () => this.shareChallenge());
+                this.saveNameBtn.addEventListener('click', () => this.registerName());
+                this.nameInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') this.registerName();
                 });
+                this.modeButtons.forEach(button => {
+                    button.addEventListener('click', () => this.setMode(button.dataset.mode));
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (this.gameState !== 'playing') {
+                        if (e.key === 'Enter' && this.playAgainBtn.style.display === 'block') {
+                            this.resetGame();
+                        }
+                        return;
+                    }
+                    if (e.key === 'ArrowLeft' || e.key === '1') this.handleWordSelection(0);
+                    if (e.key === 'ArrowRight' || e.key === '2') this.handleWordSelection(1);
+                });
+            }
+
+            readStoredMode() {
+                const stored = localStorage.getItem('gameMode');
+                return ['classic', 'twentyfive', 'timed'].includes(stored) ? stored : 'classic';
+            }
+
+            highScoreKey(mode) {
+                if (mode === 'twentyfive') return 'highScore25';
+                if (mode === 'timed') return 'highScoreTimed';
+                return 'highScore';
+            }
+
+            readHighScore(mode) {
+                return parseInt(localStorage.getItem(this.highScoreKey(mode)), 10) || 0;
+            }
+
+            modeLabel(mode = this.mode) {
+                if (mode === 'twentyfive') return '25 words';
+                if (mode === 'timed') return '1 minute';
+                return 'Until miss';
+            }
+
+            setMode(mode) {
+                if (this.challengeDeck || !['classic', 'twentyfive', 'timed'].includes(mode) || mode === this.mode) {
+                    return;
+                }
+                this.mode = mode;
+                localStorage.setItem('gameMode', mode);
+                this.highScore = this.readHighScore(mode);
+                this.resetGame();
+            }
+
+            updateModeUi() {
+                this.modeButtons.forEach(button => {
+                    const active = button.dataset.mode === this.mode;
+                    button.classList.toggle('active', active);
+                    button.disabled = Boolean(this.challengeDeck);
+                    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+
+                if (this.mode === 'twentyfive') {
+                    this.modeSubtitle.textContent = 'Answer 25 spellings. Your score is shown at the end.';
+                } else if (this.mode === 'timed') {
+                    this.modeSubtitle.textContent = 'Spell as many as you can in 1 minute. A miss costs 5 seconds.';
+                } else {
+                    this.modeSubtitle.textContent = 'Choose the correct spelling (British English)';
+                }
+
+                this.progressDisplay.hidden = this.mode !== 'twentyfive';
+                this.timerDisplay.hidden = this.mode !== 'timed';
+            }
+
+            stopTimers() {
+                if (this.timerId) {
+                    clearInterval(this.timerId);
+                    this.timerId = null;
+                }
+                if (this.advanceTimerId) {
+                    clearTimeout(this.advanceTimerId);
+                    this.advanceTimerId = null;
+                }
+            }
+
+            startTimedClock() {
+                this.stopTimers();
+                this.timeLeftMs = 60000;
+                this.updateScore();
+                const started = Date.now();
+                this.timerId = setInterval(() => {
+                    this.timeLeftMs = Math.max(0, 60000 - (Date.now() - started) - this.penaltyMs);
+                    this.updateScore();
+                    if (this.timeLeftMs <= 0) {
+                        this.finishTimedRound();
+                    }
+                }, 100);
+            }
+
+            applyTimePenalty() {
+                this.penaltyMs = (this.penaltyMs || 0) + 5000;
+                this.timeLeftMs = Math.max(0, this.timeLeftMs - 5000);
+                this.updateScore();
             }
 
             parseWordLine(line) {
@@ -463,15 +870,315 @@
                 return null;
             }
 
+            shuffleDeck() {
+                this.deck = Array.from({ length: this.words.length }, (_, i) => i);
+                for (let i = this.deck.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [this.deck[i], this.deck[j]] = [this.deck[j], this.deck[i]];
+                }
+                this.deckIndex = 0;
+                this.runDeck = this.deck.slice();
+            }
+
+            wordListVersion() {
+                const source = this.words
+                    .map(word => `${word.correct}|${word.incorrect}|${word.context}`)
+                    .join('\n');
+                let hash = 2166136261;
+                for (let i = 0; i < source.length; i++) {
+                    hash ^= source.charCodeAt(i);
+                    hash = Math.imul(hash, 16777619);
+                }
+                return (hash >>> 0).toString(36);
+            }
+
+            isValidDeck(deck) {
+                if (!Array.isArray(deck) || deck.length !== this.words.length) return false;
+                const seen = new Set();
+                for (const value of deck) {
+                    const index = Number(value);
+                    if (!Number.isInteger(index) || index < 0 || index >= this.words.length || seen.has(index)) {
+                        return false;
+                    }
+                    seen.add(index);
+                }
+                return true;
+            }
+
+            async ensureCsrfToken() {
+                if (this.csrfToken) return this.csrfToken;
+                const response = await fetch('api.php?action=csrf', { credentials: 'same-origin' });
+                const data = await response.json();
+                if (!response.ok || !data.ok || !data.csrf) {
+                    throw new Error('Could not start a secure share.');
+                }
+                this.csrfToken = data.csrf;
+                return this.csrfToken;
+            }
+
+            async readChallengeFromUrl() {
+                const params = new URLSearchParams(window.location.search);
+                const id = (params.get('c') || '').trim().toLowerCase();
+                if (!id) return { status: 'none' };
+                if (!/^[a-f0-9]{32}$/.test(id)) return { status: 'invalid' };
+
+                try {
+                    const response = await fetch(`api.php?action=get_challenge&id=${encodeURIComponent(id)}`, {
+                        credentials: 'same-origin'
+                    });
+                    const data = await response.json();
+                    if (response.status === 410 || data.error === 'expired' || response.status === 404 || data.error === 'missing') {
+                        return { status: 'expired' };
+                    }
+                    if (!response.ok || !data.ok) {
+                        return { status: 'invalid' };
+                    }
+                    if (data.version !== this.wordListVersion() || data.wordCount !== this.words.length) {
+                        return { status: 'mismatch' };
+                    }
+                    if (!this.isValidDeck(data.deck)) {
+                        return { status: 'invalid' };
+                    }
+                    const beat = Number.parseInt(data.beat, 10);
+                    const mode = ['classic', 'twentyfive', 'timed'].includes(data.mode) ? data.mode : 'classic';
+                    const maxBeat = mode === 'twentyfive' ? Math.min(25, this.words.length) : this.words.length;
+                    if (!Number.isInteger(beat) || beat < 0 || beat > maxBeat) {
+                        return { status: 'invalid' };
+                    }
+                    return { status: 'ok', id: data.id, deck: data.deck.map(Number), beat, mode };
+                } catch (error) {
+                    console.error('Error loading challenge:', error);
+                    return { status: 'invalid' };
+                }
+            }
+
+            updateChallengeBanner() {
+                if (this.challengeTarget === null) {
+                    this.challengeBanner.classList.remove('visible');
+                    this.challengeBanner.textContent = '';
+                    return;
+                }
+
+                const target = this.challengeTarget;
+                if (this.currentScore > target) {
+                    this.challengeBanner.textContent = `Challenge beaten! You scored ${this.currentScore}, ahead of ${target}.`;
+                } else if ((this.gameState === 'lost' || this.gameState === 'finished') && this.currentScore === target) {
+                    this.challengeBanner.textContent = `Matched the challenge score of ${target}. Beat it by scoring ${target + 1} or more.`;
+                } else if (this.gameState === 'lost' || this.gameState === 'finished') {
+                    this.challengeBanner.textContent = `Challenge not beaten. Score ${target + 1} or more on this same sequence.`;
+                } else {
+                    this.challengeBanner.textContent = `Challenge: play this same word sequence in ${this.modeLabel()} and beat ${target}.`;
+                }
+                this.challengeBanner.classList.add('visible');
+            }
+
+            showNameError(message) {
+                this.nameError.textContent = message;
+                this.nameError.classList.add('visible');
+            }
+
+            showPlayUi() {
+                this.nameGate.classList.remove('visible');
+                this.playArea.classList.remove('hidden');
+                this.ownWordsCard.classList.remove('hidden');
+                this.playerBar.hidden = false;
+                this.playerBar.textContent = `Playing as ${this.playerName}`;
+            }
+
+            async boot() {
+                try {
+                    await this.ensureCsrfToken();
+                    const response = await fetch('api.php?action=player_status', { credentials: 'same-origin' });
+                    const data = await response.json();
+                    if (data.ok && data.registered) {
+                        this.playerName = data.name;
+                        this.showPlayUi();
+                        await this.loadWords();
+                        return;
+                    }
+                } catch (error) {
+                    console.error('Error checking player:', error);
+                }
+                this.nameGate.classList.add('visible');
+            }
+
+            async registerName() {
+                const name = this.nameInput.value.trim();
+                this.nameError.classList.remove('visible');
+                this.saveNameBtn.disabled = true;
+                try {
+                    const csrf = await this.ensureCsrfToken();
+                    const response = await fetch('api.php?action=register_player', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ csrf, name })
+                    });
+                    const data = await response.json();
+                    if (response.status === 409) {
+                        this.showNameError('That name is already taken.');
+                        return;
+                    }
+                    if (!response.ok || !data.ok) {
+                        this.showNameError('Please enter a name using letters, numbers, spaces, or hyphens.');
+                        return;
+                    }
+                    this.playerName = data.name;
+                    this.showPlayUi();
+                    await this.loadWords();
+                } catch (error) {
+                    console.error('Error saving name:', error);
+                    this.showNameError('Could not save your name. Please try again.');
+                } finally {
+                    this.saveNameBtn.disabled = false;
+                }
+            }
+
+            async startAttempt() {
+                const csrf = await this.ensureCsrfToken();
+                const response = await fetch('api.php?action=start_game', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ csrf, mode: this.mode })
+                });
+                const data = await response.json();
+                if (!response.ok || !data.ok || !data.attemptId) {
+                    throw new Error('Could not start a scored game.');
+                }
+                this.attemptId = data.attemptId;
+            }
+
+            async publishResult() {
+                try {
+                    if (this.attemptPromise) {
+                        await this.attemptPromise;
+                    }
+                    if (!this.attemptId) return;
+                    const csrf = await this.ensureCsrfToken();
+                    const response = await fetch('api.php?action=submit_score', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            csrf,
+                            attemptId: this.attemptId,
+                            mode: this.mode,
+                            score: this.currentScore,
+                            answers: this.answersGiven,
+                            wordCount: this.words.length,
+                            words: this.correctWordsFound
+                        })
+                    });
+                    const data = await response.json();
+                    this.attemptId = '';
+                    if (!response.ok || !data.ok) {
+                        throw new Error(data.error || 'submit');
+                    }
+                    await this.loadLeaderboard();
+                } catch (error) {
+                    console.error('Error saving score:', error);
+                    this.resultsCard.classList.add('visible');
+                    this.resultsAccordion.replaceChildren();
+                    const note = document.createElement('p');
+                    note.className = 'empty-results';
+                    note.textContent = 'Could not load player scores.';
+                    this.resultsAccordion.appendChild(note);
+                }
+            }
+
+            modeLabelFor(mode) {
+                if (mode === 'twentyfive') return '25 words';
+                if (mode === 'timed') return '1 minute';
+                return 'Until miss';
+            }
+
+            async loadLeaderboard() {
+                const response = await fetch('api.php?action=leaderboard', { credentials: 'same-origin' });
+                const data = await response.json();
+                this.resultsCard.classList.add('visible');
+                this.resultsAccordion.replaceChildren();
+
+                if (!response.ok || !data.ok) {
+                    const note = document.createElement('p');
+                    note.className = 'empty-results';
+                    note.textContent = 'Could not load player scores.';
+                    this.resultsAccordion.appendChild(note);
+                    return;
+                }
+
+                if (!data.players.length) {
+                    const note = document.createElement('p');
+                    note.className = 'empty-results';
+                    note.textContent = 'No players have finished a game yet.';
+                    this.resultsAccordion.appendChild(note);
+                    return;
+                }
+
+                data.players.forEach(player => {
+                    const item = document.createElement('div');
+                    item.className = 'accordion-item';
+
+                    const toggle = document.createElement('button');
+                    toggle.type = 'button';
+                    toggle.className = 'accordion-toggle';
+                    toggle.setAttribute('aria-expanded', 'false');
+
+                    const title = document.createElement('span');
+                    title.className = 'rank-label';
+                    const trophy = player.trophy ? '🏆 ' : '';
+                    const you = player.isYou ? ' (you)' : '';
+                    title.textContent = `${trophy}${player.rank}. ${player.name}${you}`;
+                    const meta = document.createElement('span');
+                    meta.textContent = `${player.score} · ${this.modeLabelFor(player.mode)}`;
+                    toggle.append(title, meta);
+
+                    const panel = document.createElement('div');
+                    panel.className = 'accordion-panel';
+                    if (!player.words.length) {
+                        const empty = document.createElement('p');
+                        empty.className = 'empty-results';
+                        empty.textContent = 'No correct words in that game.';
+                        panel.appendChild(empty);
+                    } else {
+                        player.words.forEach((word, index) => {
+                            const row = document.createElement('div');
+                            row.className = 'correct-word-item';
+                            const num = document.createElement('span');
+                            num.className = 'word-number';
+                            num.textContent = `#${index + 1}`;
+                            const label = document.createElement('span');
+                            label.textContent = word;
+                            row.append(num, label);
+                            panel.appendChild(row);
+                        });
+                    }
+
+                    toggle.addEventListener('click', () => {
+                        const open = item.classList.toggle('open');
+                        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    });
+
+                    item.append(toggle, panel);
+                    this.resultsAccordion.appendChild(item);
+                });
+            }
+
             async loadWords() {
                 try {
                     const response = await fetch('words.txt');
                     if (!response.ok) throw new Error('Failed to load words');
-                    
+
                     const text = await response.text();
-                    this.words = text.split('\n')
+                    const parsed = text.split('\n')
                         .map(line => this.parseWordLine(line))
                         .filter(word => word !== null);
+                    const skipped = parsed.filter(word => word.correct === word.incorrect).length;
+                    this.words = parsed.filter(word => word.correct !== word.incorrect);
+
+                    if (skipped > 0) {
+                        console.warn(`Skipped ${skipped} word(s) with identical correct and incorrect spellings.`);
+                    }
 
                     if (this.words.length === 0) throw new Error('No valid words found');
                 } catch (error) {
@@ -479,12 +1186,51 @@
                     this.words = fallbackWords;
                 }
 
+                const challenge = await this.readChallengeFromUrl();
+                let challengeError = '';
+                if (challenge.status === 'ok') {
+                    this.challengeDeck = challenge.deck;
+                    this.challengeTarget = challenge.beat;
+                    this.challengeId = challenge.id;
+                    this.challengeMode = challenge.mode;
+                    this.mode = challenge.mode;
+                    this.highScore = this.readHighScore(this.mode);
+                } else if (challenge.status === 'mismatch') {
+                    this.challengeDeck = null;
+                    this.challengeTarget = null;
+                    this.challengeId = null;
+                    this.challengeMode = null;
+                    challengeError = 'This challenge link does not match the current word list.';
+                } else if (challenge.status === 'expired') {
+                    this.challengeDeck = null;
+                    this.challengeTarget = null;
+                    this.challengeId = null;
+                    this.challengeMode = null;
+                    challengeError = 'This challenge link has expired.';
+                } else if (challenge.status === 'invalid') {
+                    this.challengeDeck = null;
+                    this.challengeTarget = null;
+                    this.challengeId = null;
+                    this.challengeMode = null;
+                    challengeError = 'This challenge link is invalid.';
+                }
+
                 this.resetGame();
+                if (challengeError) {
+                    this.gameFeedback.textContent = challengeError;
+                    this.gameFeedback.classList.add('visible');
+                }
             }
 
             updateScore() {
-                this.scoreDisplay.textContent = `Score: ${this.currentScore}`;
+                const hideLiveScore = this.mode === 'twentyfive' && this.gameState === 'playing';
+                this.scoreDisplay.textContent = hideLiveScore ? 'Score: —' : `Score: ${this.currentScore}`;
                 this.highScoreDisplay.textContent = `High: ${this.highScore}`;
+                this.progressDisplay.textContent = `${Math.min(this.answersGiven, 25)} / 25`;
+                const secondsLeft = Math.ceil(this.timeLeftMs / 1000);
+                this.timerDisplay.textContent = `Time: ${secondsLeft}`;
+                this.timerDisplay.classList.toggle('urgent', this.mode === 'timed' && secondsLeft <= 10);
+                this.updateModeUi();
             }
 
             updateCorrectWordsList() {
@@ -498,92 +1244,252 @@
                     .join('');
             }
 
+            hideEndStates() {
+                this.gameFeedback.classList.remove('visible');
+                this.gameFeedback.textContent = '';
+                this.winMessage.classList.remove('visible');
+                this.winMessage.textContent = '';
+                this.playAgainBtn.style.display = 'none';
+            }
+
+            setButtonsEnabled(enabled) {
+                this.wordBtn1.disabled = !enabled;
+                this.wordBtn2.disabled = !enabled;
+            }
+
             setNextWord() {
-                const availableWords = this.words.filter(word => 
-                    !this.correctWordsFound.includes(word.correct));
-                
-                if (availableWords.length === 0) {
-                    this.words = [...this.words];
+                if (this.gameState !== 'playing') return;
+
+                if (this.deckIndex >= this.deck.length) {
+                    this.showWinState();
+                    return;
                 }
 
-                const randomIndex = Math.floor(Math.random() * 
-                    (availableWords.length || this.words.length));
-                this.currentWord = availableWords.length ? 
-                    availableWords[randomIndex] : this.words[randomIndex];
-                
+                this.gameFeedback.classList.remove('visible');
+                this.gameFeedback.textContent = '';
+                this.currentWord = this.words[this.deck[this.deckIndex]];
                 this.contextDisplay.textContent = this.currentWord.context;
 
                 const buttons = [this.wordBtn1, this.wordBtn2];
                 const shouldSwap = Math.random() < 0.5;
-                
+
                 buttons[shouldSwap ? 0 : 1].textContent = this.currentWord.correct;
                 buttons[shouldSwap ? 1 : 0].textContent = this.currentWord.incorrect;
 
                 buttons.forEach(btn => {
                     btn.classList.remove('correct', 'incorrect');
-                    btn.disabled = false;
                 });
+                this.setButtonsEnabled(true);
+                this.wordButtons.style.display = 'flex';
+            }
+
+            recordHighScore() {
+                if (this.currentScore > this.highScore) {
+                    this.highScore = this.currentScore;
+                    localStorage.setItem(this.highScoreKey(this.mode), this.highScore);
+                }
+            }
+
+            showEndState(title, message) {
+                this.stopTimers();
+                this.gameState = this.gameState === 'playing' ? 'finished' : this.gameState;
+                this.setButtonsEnabled(false);
+                this.wordButtons.style.display = 'none';
+                this.gameFeedback.classList.remove('visible');
+                this.gameFeedback.textContent = '';
+                this.contextDisplay.textContent = title;
+                this.winMessage.textContent = message;
+                this.winMessage.classList.add('visible');
+                this.playAgainBtn.style.display = 'block';
+                this.playAgainBtn.textContent = 'Play Again';
+                this.recordHighScore();
+                this.updateScore();
+                this.updateChallengeBanner();
+                this.publishResult();
+            }
+
+            showWinState() {
+                if (this.gameState !== 'playing') return;
+                this.gameState = 'won';
+                this.showEndState(
+                    'Round complete!',
+                    `You answered all ${this.deck.length} words correctly! Score: ${this.currentScore}. High score: ${this.highScore}.`
+                );
+            }
+
+            finishTwentyFiveRound() {
+                if (this.gameState !== 'playing') return;
+                this.gameState = 'finished';
+                this.showEndState(
+                    'Round complete!',
+                    `You scored ${this.currentScore} out of 25. High score: ${Math.max(this.highScore, this.currentScore)}.`
+                );
+            }
+
+            finishTimedRound() {
+                if (this.gameState !== 'playing') return;
+                this.timeLeftMs = 0;
+                this.gameState = 'finished';
+                this.showEndState(
+                    'Time is up!',
+                    `You scored ${this.currentScore} in 1 minute. High score: ${Math.max(this.highScore, this.currentScore)}.`
+                );
+            }
+
+            queueAdvance(callback) {
+                this.advanceTimerId = setTimeout(callback, 1000);
             }
 
             handleWordSelection(buttonIndex) {
+                if (this.gameState !== 'playing' || !this.currentWord) return;
+
                 const selectedButton = buttonIndex === 0 ? this.wordBtn1 : this.wordBtn2;
                 const otherButton = buttonIndex === 0 ? this.wordBtn2 : this.wordBtn1;
                 const isCorrect = selectedButton.textContent === this.currentWord.correct;
 
-                this.wordBtn1.disabled = true;
-                this.wordBtn2.disabled = true;
+                this.setButtonsEnabled(false);
+                this.answersGiven++;
 
                 if (isCorrect) {
                     this.soundEffect.playCorrect();
                     selectedButton.classList.add('correct');
                     this.currentScore++;
-                    if (this.currentScore > this.highScore) {
-                        this.highScore = this.currentScore;
-                        localStorage.setItem('highScore', this.highScore);
-                    }
+                    if (this.mode === 'classic') this.recordHighScore();
                     this.correctWordsFound.push(this.currentWord.correct);
+                    this.updateScore();
+                    this.updateCorrectWordsList();
+                    this.updateChallengeBanner();
                 } else {
                     this.soundEffect.playIncorrect();
                     selectedButton.classList.add('incorrect');
                     otherButton.classList.add('correct');
-                    this.playAgainBtn.style.display = 'block';
+                    this.gameFeedback.textContent = `The correct spelling was: ${this.currentWord.correct}`;
+                    this.gameFeedback.classList.add('visible');
+
+                    if (this.mode === 'classic') {
+                        this.gameState = 'lost';
+                        this.playAgainBtn.style.display = 'block';
+                        this.playAgainBtn.textContent = 'Play Again';
+                        this.updateChallengeBanner();
+                        this.publishResult();
+                        return;
+                    }
+
+                    if (this.mode === 'timed') {
+                        this.applyTimePenalty();
+                    }
+                    this.updateScore();
+                }
+
+                this.deckIndex++;
+
+                if (this.mode === 'timed' && this.timeLeftMs <= 0) {
+                    this.queueAdvance(() => this.finishTimedRound());
                     return;
                 }
 
-                this.updateScore();
-                this.updateCorrectWordsList();
+                if (this.mode === 'twentyfive' && this.answersGiven >= 25) {
+                    this.queueAdvance(() => this.finishTwentyFiveRound());
+                    return;
+                }
 
-                setTimeout(() => {
-                    this.setNextWord();
-                }, 1000);
+                if (this.deckIndex >= this.deck.length) {
+                    this.queueAdvance(() => this.showWinState());
+                    return;
+                }
+
+                this.queueAdvance(() => this.setNextWord());
             }
 
             resetGame() {
+                this.stopTimers();
+                this.gameState = 'playing';
                 this.currentScore = 0;
+                this.answersGiven = 0;
+                this.penaltyMs = 0;
+                this.timeLeftMs = 60000;
                 this.correctWordsFound = [];
+                this.hideEndStates();
+                this.resultsCard.classList.remove('visible');
+                this.wordButtons.style.display = 'flex';
+                this.attemptPromise = this.startAttempt().catch(error => {
+                    this.attemptId = '';
+                    console.error('Error starting scored game:', error);
+                });
+                if (this.challengeDeck) {
+                    this.deck = this.challengeDeck.slice();
+                    this.deckIndex = 0;
+                    this.runDeck = this.deck.slice();
+                    this.mode = this.challengeMode || this.mode;
+                    this.highScore = this.readHighScore(this.mode);
+                } else {
+                    this.shuffleDeck();
+                }
                 this.updateScore();
                 this.updateCorrectWordsList();
-                this.playAgainBtn.style.display = 'none';
+                this.updateChallengeBanner();
                 this.setNextWord();
+                if (this.mode === 'timed') this.startTimedClock();
             }
 
-			shareGame() {
-				const text = `I scored ${this.currentScore} points in the Spelling Beetle game! Can you beat my score? https://sandgroper.net/bee`;
-				
-				if (navigator.share) {
-					navigator.share({
-						title: 'Spelling Beetle Challenge',
-						text: text
-					}).catch(console.error);
-				} else {
-					navigator.clipboard.writeText(text)
-						.then(() => alert('Score copied to clipboard!'))
-						.catch(console.error);
-				}
-			}
+            sharePayload(title, text, url) {
+                if (navigator.share) {
+                    navigator.share({ title, text, url }).catch(console.error);
+                } else {
+                    navigator.clipboard.writeText(text)
+                        .then(() => alert('Copied to clipboard!'))
+                        .catch(console.error);
+                }
+            }
+
+            shareGame() {
+                const url = window.location.href.split('?')[0];
+                const text = `I scored ${this.currentScore} points in Spelling Beetle (${this.modeLabel()})! Can you beat my score? ${url}`;
+                this.sharePayload('Spelling Beetle Challenge', text, url);
+            }
+
+            async shareChallenge() {
+                if (!this.runDeck.length) return;
+
+                this.shareChallengeBtn.disabled = true;
+                try {
+                    const csrf = await this.ensureCsrfToken();
+                    const response = await fetch('api.php?action=save_challenge', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            csrf,
+                            id: this.challengeId,
+                            deck: this.runDeck,
+                            beat: this.currentScore,
+                            version: this.wordListVersion(),
+                            mode: this.mode,
+                            wordCount: this.words.length
+                        })
+                    });
+                    const data = await response.json();
+                    if (!response.ok || !data.ok || !data.id) {
+                        throw new Error('Could not save this challenge.');
+                    }
+
+                    this.challengeId = data.id;
+                    const baseUrl = window.location.href.split('?')[0];
+                    const url = `${baseUrl}?c=${encodeURIComponent(data.id)}`;
+                    const text = `I scored ${this.currentScore} in Spelling Beetle (${this.modeLabel()}). Play the same word sequence and try to beat my score: ${url}`;
+                    this.sharePayload('Spelling Beetle Sequence Challenge', text, url);
+                } catch (error) {
+                    console.error('Error sharing challenge:', error);
+                    alert('Could not create a challenge link. Please try again.');
+                } finally {
+                    this.shareChallengeBtn.disabled = false;
+                }
+            }
         }
 
         window.addEventListener('load', () => {
+            const ogUrl = document.querySelector('meta[property="og:url"]');
+            if (ogUrl) ogUrl.setAttribute('content', window.location.href.split('?')[0]);
             new SpellingGame();
             updateVisitCounter();
         });
