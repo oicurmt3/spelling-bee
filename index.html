@@ -226,13 +226,51 @@
 
         .context-sentence {
             color: var(--text-primary);
-            text-align: center;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
             font-size: 1.2rem;
             margin: 0.8rem 0;
-            padding: 0.8rem;
+            padding: 0.55rem 0.55rem 0.55rem 0.8rem;
             background: var(--context-bg);
             border-radius: 12px;
             line-height: 1.4;
+        }
+
+        .context-text {
+            flex: 1;
+            text-align: center;
+        }
+
+        .speak-btn {
+            flex: 0 0 auto;
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .speak-btn:hover,
+        .speak-btn:focus-visible {
+            background: var(--btn-border);
+            color: var(--text-primary);
+        }
+
+        .speak-btn:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        .speak-btn svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
         }
 
         .word-buttons {
@@ -544,7 +582,14 @@
 
             <div id="challengeBanner" class="challenge-banner" aria-live="polite"></div>
 
-            <div id="contextSentence" class="context-sentence" aria-live="polite">Loading...</div>
+            <div id="contextSentence" class="context-sentence">
+                <span id="contextText" class="context-text" aria-live="polite">Loading...</span>
+                <button type="button" class="speak-btn" id="speakBtn" aria-label="Read sentence aloud" title="Read sentence aloud" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                    </svg>
+                </button>
+            </div>
 
             <div class="word-buttons" id="wordButtons">
                 <button class="word-btn" id="wordBtn1">Loading...</button>
@@ -729,6 +774,8 @@
                 this.modeButtons = Array.from(document.querySelectorAll('.mode-btn'));
                 this.correctWordsList = document.getElementById('correctWordsList');
                 this.contextDisplay = document.getElementById('contextSentence');
+                this.contextText = document.getElementById('contextText');
+                this.speakBtn = document.getElementById('speakBtn');
                 this.gameFeedback = document.getElementById('gameFeedback');
                 this.winMessage = document.getElementById('winMessage');
                 this.playAgainBtn = document.getElementById('playAgain');
@@ -753,6 +800,7 @@
                 this.playAgainBtn.addEventListener('click', () => this.resetGame());
                 this.shareBtn.addEventListener('click', () => this.shareGame());
                 this.shareChallengeBtn.addEventListener('click', () => this.shareChallenge());
+                this.speakBtn.addEventListener('click', () => this.speakContext());
                 this.saveNameBtn.addEventListener('click', () => this.registerName());
                 this.nameInput.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter') this.registerName();
@@ -1257,6 +1305,36 @@
                 this.wordBtn2.disabled = !enabled;
             }
 
+            setContextText(text, speakable = true) {
+                if (window.speechSynthesis) {
+                    window.speechSynthesis.cancel();
+                }
+                this.contextText.textContent = text;
+                const canSpeak = Boolean(
+                    speakable &&
+                    text &&
+                    text !== 'Loading...' &&
+                    window.speechSynthesis
+                );
+                this.speakBtn.disabled = !canSpeak;
+            }
+
+            spokenContext() {
+                return (this.contextText.textContent || '')
+                    .replace(/_{2,}/g, 'blank')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+
+            speakContext() {
+                if (!window.speechSynthesis || this.speakBtn.disabled) return;
+                const spoken = this.spokenContext();
+                if (!spoken) return;
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(spoken);
+                window.speechSynthesis.speak(utterance);
+            }
+
             setNextWord() {
                 if (this.gameState !== 'playing') return;
 
@@ -1268,7 +1346,7 @@
                 this.gameFeedback.classList.remove('visible');
                 this.gameFeedback.textContent = '';
                 this.currentWord = this.words[this.deck[this.deckIndex]];
-                this.contextDisplay.textContent = this.currentWord.context;
+                this.setContextText(this.currentWord.context);
 
                 const buttons = [this.wordBtn1, this.wordBtn2];
                 const shouldSwap = Math.random() < 0.5;
@@ -1297,7 +1375,7 @@
                 this.wordButtons.style.display = 'none';
                 this.gameFeedback.classList.remove('visible');
                 this.gameFeedback.textContent = '';
-                this.contextDisplay.textContent = title;
+                this.setContextText(title, false);
                 this.winMessage.textContent = message;
                 this.winMessage.classList.add('visible');
                 this.playAgainBtn.style.display = 'block';
